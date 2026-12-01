@@ -1,0 +1,70 @@
+# ============================================================
+# FeiTuGameWorld (Unity 2022.3 LTS) .gitignore
+# ============================================================
+
+# Unity 生成目录
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+/Assets/AssetStoreTools*
+
+# Addressables 构建缓存
+/[Ss]erver[Dd]ata/
+/Assets/AddressableAssetsData/*/*.bin*
+/Assets/StreamingAssets/aa.meta
+/Assets/StreamingAssets/aa/*
+
+# IDE / 编译产物
+/.vs/
+/.vscode/
+/.idea/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# 工程纪律约定目录（不入库）
+/tmp/
+/.trash/
+/night-shift-local/
+
+# 本机路径或密钥配置（不入库）
+.env
+*.secret
+secrets.json
+.brain.json
+
+# 大型美术/模型/动作与外部商业资源包约定：
+# - BoxSoulsArts 为本地解压资源，不提交到主仓库
+# - 外部已购商业包（如 Synty）严禁上传公开仓库；大体积自制资源通过 GitHub Releases 附件分发
+/Assets/BoxSoulsArts/
+/Assets/BoxSoulsArts.meta
+/Assets/FeiTuGameWorld/ExternalArt/
+/Assets/FeiTuGameWorld/ExternalArt.meta
+**/UnpackedArt/
+**/UnpackedArt.meta

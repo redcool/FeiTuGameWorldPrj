@@ -1,0 +1,6 @@
+[submodule "Assets/BoxSouls"]
+	path = Assets/BoxSouls
+	url = https://github.com/redcool/BoxSouls.git
+[submodule "Assets/PowerXXX"]
+	path = Assets/PowerXXX
+	url = https://github.com/redcool/PowerXXX.git
