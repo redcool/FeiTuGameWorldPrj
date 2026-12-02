@@ -1,0 +1,7 @@
+﻿编号,敌人名称,最大生命,攻击力,防御力,探测半径(米),攻击前摇(秒),是否Boss,掉落高熵合金
+id,enemyDisplayName,maxHealth,attackPower,defencePower,detectionRadiusMeters,attackWindupSeconds,isBoss,dropHighEntropyAlloy
+int,string,int,int,int,float,float,bool,int
+# 《废土中的正义》首批 MVP 敌人数值表（可用 Excel 直接编辑）
+1001,天启初级抹杀者,60,18,2,14.0,0.65,false,15
+1002,钢牙猎犬,45,14,1,16.0,0.50,false,10
+2001,白河断桥重型巡逻机,180,28,5,18.0,0.85,true,100

@@ -13,10 +13,10 @@
 | `Assets/FTGameWorld/` | 独立大世界通用模块（未来拆为子模块 `FTGameWorld`） | 零业务耦合的 100×100 流式加载与原点漂移引擎层，严禁反向引用 `FeiTuGameWorld` 或 `BoxSouls` |
 | `Assets/BoxSouls/` | Git 子模块（`redcool/BoxSouls.git`，后续可演进为 `FTGamePerson`） | 通用魂类角色控制器底座；保持与 GitHub 同步干净 |
 | `Assets/BoxSoulsArts/` | 本地解压资源（gitignore） | 从 `BoxSouls` 压缩包解压出的本地可用美术与动作资源，不提交主仓库 |
-| `Assets/PowerXXX/` | Git 子模块（`redcool/PowerXXX.git`） | 通用 Unity 增强工具包（含 20 个内部子模块）；默认作为只读依赖使用，不随意修改其内部代码 |
+| `Assets/PowerXXX/` | Git 子模块（`redcool/PowerXXX.git`） | 通用 Unity 增强工具包（含 20 个内部子模块）；业务代码默认只读引用，**AI 通用独立工具模块可按规范放入 `Assets/PowerXXX/PowerUtilities/AICode/`** |
 | `tmp/` | 本地临时目录（gitignore） | 所有临时代码、日志、配置备份一律放于此 |
 | `.trash/` | 本地回收站（gitignore） | **严禁直接物理删除文件**，任何删除操作必须移动到 `.trash/` |
-| `docs/` | 工程设计文档与异步沟通板 | 架构设计、里程碑清单、[TODO_资源与需求清单.md](docs/TODO_资源与需求清单.md)、夜班决策记录 |
+| `docs/` | 工程设计文档与长期记忆库 | 架构设计、[TODO_资源与需求清单.md](docs/TODO_资源与需求清单.md)、三层粒度开发笔记 `docs/dev_notes/`（`daily / weekly / monthly`）、夜班决策记录 |
 
 外部共用资产路径（只读引用，不直接提交到本仓库）：
 - 小说世界观库：`H:\Works\FeiTuPrj_H3\废土中的正义`
@@ -57,7 +57,8 @@
    - 主仓库只提交轻量的代码、场景、Prefab、配置（`Assets/`、`Packages/`、`ProjectSettings/`、`docs/`）。
    - 大体积自制资源包通过 **GitHub Releases 附件**分发（单文件免费上限 2GB），本地解压到 `.gitignore` 忽略目录使用。
    - `F:\Assets` 中的商业授权素材（如 Synty）仅供本地导入 `Assets/FeiTuGameWorld/ExternalArt/` 使用，**绝不推送到公开 GitHub 仓库**。
-8. **异步文档沟通约定**：
+8. **异步文档沟通与长期记忆笔记约定**：
    - 需要人类花时间处理的事项（挑资源、拍板、导入商业包、美术风格确认），统一记入 `docs/TODO_资源与需求清单.md` 并附推荐方案，Agent 先用灰盒继续推进，不空等。
+   - **三层粒度项目开发笔记**：重要设计共识、排坑与里程碑进展必须同步记录到 `docs/dev_notes/daily/YYYY-MM-DD.md`，并按周汇总至 `docs/dev_notes/weekly/YYYY-Www.md`、按月汇总至 `docs/dev_notes/monthly/YYYY-MM.md`。
 9. **代码开发四问**：每次改动完成前自检——功能对吗？更简单方便吗？更稳健吗？文档同步了吗？
 10. **交付格式**：每次任务结束时按三段输出：① 修改清单；② 验证结果；③ 遗留问题/建议。

@@ -6,6 +6,12 @@
 - `z`：大功能版本（版本承诺的功能清单全部完成并验证后才升级）
 - `w`：小版本（修正、细项新增与日常迭代）
 
+## [0.0.3.1] - 2026-12-02
+### 新增（长期记忆笔记系统 + CSV→二进制独立数值表模块）
+- 建立三层粒度项目开发笔记系统 `docs/dev_notes/`（`daily/`、`weekly/`、`monthly/`），沉淀数值存储方案、适中难度死亡设计（Boss 重来/蛰伏 + 野外机甲高熵合金原地复活/回基地）与 `PowerXXX` 高性能 Shader 选型手册，并写入 `AGENTS.md` 规范。
+- 在 `Assets/PowerXXX/PowerUtilities/AICode/CsvBinaryTable/` 实现零外部依赖的独立 **CSV（Excel UTF-8 BOM 友好）→ 二进制 `.bytes` 数据表模块**（Runtime + Editor 批量转表器 + 5 项 EditMode 单测），全量 EditMode 16/16 零警告通过。
+- 新增《废土中的正义》首张 Excel 友好数值样表 `Assets/FeiTuGameWorld/DataTables/Csv/EnemyCombatTable.csv`。
+
 ## [0.0.3.0] - 2026-12-02
 ### 里程碑完成（阶段 2：最小可玩轻魂类战斗闭环 + 03 号掩体安全点重生）
 - 新增独立战斗模块 `Assets/FeiTuGameWorld/Scripts/Combat/`（`FeiTuGameWorld.Combat.asmdef`），零侵入兼容 `BoxSouls` 武器伤害碰撞与锁定系统。
