@@ -66,5 +66,9 @@ secrets.json
 /Assets/BoxSoulsArts.meta
 /Assets/FeiTuGameWorld/ExternalArt/
 /Assets/FeiTuGameWorld/ExternalArt.meta
+/Assets/Polygon*/
+/Assets/Polygon*.meta
+/Assets/Synty*/
+/Assets/Synty*.meta
 **/UnpackedArt/
 **/UnpackedArt.meta

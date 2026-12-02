@@ -18,7 +18,7 @@ namespace FeiTuGameWorld.Combat.Enemies
         private Renderer visorOrWeaponRenderer;
 
         [SerializeField]
-        private Color idleBodyColor = new Color(0.20f, 0.22f, 0.25f, 1f);
+        private Color idleBodyColor = Color.white;
 
         [SerializeField]
         private Color idleAccentColor = new Color(0.16f, 0.66f, 1.0f, 1f);

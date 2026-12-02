@@ -38,6 +38,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
         private const string PlayerPrefabPath = "Assets/BoxSouls/Prefabs/Characters/Player1.prefab";
         private const string StatsPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/StatsPanel.prefab";
         private const string WeaponPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/WeaponPanel.prefab";
+        private const string McpBridgePrefabPath = "Packages/com.simplemcpbridge/Prefabs/MCPBridge.prefab";
         private const string ModuleName = nameof(FeiTuWorldBuilder);
 
         [MenuItem("FeiTuGameWorld/Build 5x5 Greybox World (with Player1 + Combat)")]
@@ -81,6 +82,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 out WorldChunkCatalog chunkCatalog);
 
             EnemyCombatProfile hunterProfile = EnsureDefaultEnemyProfileAsset();
+            UpgradeGreyboxGroundMaterialsToFastLitWastelandPalette();
             PopulateCombatEncountersAndShelter(chunkCatalog, hunterProfile, enemyBinaryTableAsset);
             BuildPersistentWorldScene(streamingSettings, chunkCatalog);
 
@@ -119,12 +121,13 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ApocalypseHunterVisor.mat",
                 new Color(0.16f, 0.66f, 1.0f, 1f));
 
-            // 区块 (0, 0)：布放 03 号掩体安全点（出生点正前方 8m）与 1 个天启初级抹杀者（出生点东侧 14m）。
+            // 区块 (0, 0)：03 号掩体安全点 & 后勤宿舍外围 + 1 个天启初级抹杀者（出生点东侧 14m）。
             DecorateChunkScene(
                 chunkCatalog,
                 new WorldChunkCoordinate(0, 0),
                 chunkRoot =>
                 {
+                    WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(0, 0), chunkRoot);
                     CreateShelterCheckpointObject(chunkRoot, new Vector3(50f, 0f, 58f), shelterMaterial);
                     CreateApocalypseHunterEnemy(
                         chunkRoot,
@@ -138,18 +141,64 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                         enemyVisorMaterial);
                 });
 
-            // 在周边四个关键探索区块布放巡逻敌人，用于验证流式加载/卸载与跨原点漂移战斗。
-            WorldChunkCoordinate[] patrolChunkCoordinates =
-            {
+            // 区块 (1, 0)：废墟公路 & 废车阵 + 2 名天启巡逻单位。
+            DecorateChunkScene(
+                chunkCatalog,
                 new WorldChunkCoordinate(1, 0),
+                chunkRoot =>
+                {
+                    WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(1, 0), chunkRoot);
+                    CreateApocalypseHunterEnemy(
+                        chunkRoot,
+                        "ApocalypseHunter_1_0_West",
+                        new Vector3(40f, 1f, 44f),
+                        hunterProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 1001,
+                        visualScale: 1.0f,
+                        enemyBodyMaterial,
+                        enemyVisorMaterial);
+                    CreateApocalypseHunterEnemy(
+                        chunkRoot,
+                        "ApocalypseHunter_1_0_East",
+                        new Vector3(76f, 1f, 54f),
+                        hunterProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 1001,
+                        visualScale: 1.0f,
+                        enemyBodyMaterial,
+                        enemyVisorMaterial);
+                });
+
+            // 区块 (2, 0)：青岩镇西入口街区废墟。
+            DecorateChunkScene(
+                chunkCatalog,
                 new WorldChunkCoordinate(2, 0),
+                chunkRoot =>
+                {
+                    WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(2, 0), chunkRoot);
+                    CreateApocalypseHunterEnemy(
+                        chunkRoot,
+                        "ApocalypseHunter_2_0",
+                        new Vector3(52f, 1f, 48f),
+                        hunterProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 1001,
+                        visualScale: 1.0f,
+                        enemyBodyMaterial,
+                        enemyVisorMaterial);
+                });
+
+            // 周边巡逻区块 (0, 1) 与 (-1, 0)。
+            WorldChunkCoordinate[] extraPatrolCoordinates =
+            {
                 new WorldChunkCoordinate(0, 1),
                 new WorldChunkCoordinate(-1, 0)
             };
 
-            for (int index = 0; index < patrolChunkCoordinates.Length; index++)
+            for (int index = 0; index < extraPatrolCoordinates.Length; index++)
             {
-                WorldChunkCoordinate coordinate = patrolChunkCoordinates[index];
+                WorldChunkCoordinate coordinate = extraPatrolCoordinates[index];
                 DecorateChunkScene(
                     chunkCatalog,
                     coordinate,
@@ -174,6 +223,8 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 new WorldChunkCoordinate(2, 1),
                 chunkRoot =>
                 {
+                    WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(2, 1), chunkRoot);
+
                     GameObject bossZoneObject = new GameObject("BaiHeBridge_BossEncounterZone");
                     bossZoneObject.transform.SetParent(chunkRoot, false);
                     bossZoneObject.transform.localPosition = new Vector3(50f, 0f, 50f);
@@ -185,7 +236,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                         hunterProfile,
                         enemyBinaryTableAsset,
                         enemyTableId: 2001,
-                        visualScale: 1.55f,
+                        visualScale: 1.45f,
                         enemyBodyMaterial,
                         enemyVisorMaterial);
 
@@ -295,8 +346,12 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             Renderer visorRenderer = visorVisual.GetComponent<Renderer>();
             visorRenderer.sharedMaterial = visorMaterial;
 
+            Renderer syntyEnemyRenderer = WastelandSliceDresser.TryAttachSyntyEnemyVisual(
+                enemyObject,
+                isBossUnit: enemyTableId == 2001);
+
             EnemyVisualTelegraphFeedback visualFeedback = enemyObject.AddComponent<EnemyVisualTelegraphFeedback>();
-            BindSerializedReference(visualFeedback, "bodyRenderer", bodyRenderer);
+            BindSerializedReference(visualFeedback, "bodyRenderer", syntyEnemyRenderer != null ? syntyEnemyRenderer : bodyRenderer);
             BindSerializedReference(visualFeedback, "visorOrWeaponRenderer", visorRenderer);
 
             EnemyCombatOrchestrator enemyOrchestrator = enemyObject.AddComponent<EnemyCombatOrchestrator>();
@@ -314,14 +369,30 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
         {
             Scene persistentScene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
-            // 1. 调整太阳光为《废土中的正义》灰白天光基调。
+            // 1. 调整太阳光、柔和背光补光与雾效为《废土中的正义》灰白天光 + 陶瓷灰褐尘雾基调。
             Light directionalLight = UnityEngine.Object.FindObjectOfType<Light>();
             if (directionalLight != null)
             {
-                directionalLight.color = new Color(0.90f, 0.91f, 0.92f, 1f);
-                directionalLight.intensity = 1.15f;
-                directionalLight.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
+                directionalLight.color = new Color(0.95f, 0.94f, 0.91f, 1f);
+                directionalLight.intensity = 1.35f;
+                directionalLight.transform.rotation = Quaternion.Euler(46f, -38f, 0f);
             }
+
+            // 增加一盏无阴影反向柔光，防止 URP/FastLit 建筑背光面与暗色装甲陷入纯黑。
+            GameObject fillLightObject = new GameObject("WastelandSkyFillLight");
+            Light fillLight = fillLightObject.AddComponent<Light>();
+            fillLight.type = LightType.Directional;
+            fillLight.color = new Color(0.76f, 0.80f, 0.85f, 1f);
+            fillLight.intensity = 0.55f;
+            fillLight.shadows = LightShadows.None;
+            fillLightObject.transform.rotation = Quaternion.Euler(35f, 145f, 0f);
+
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.58f, 0.60f, 0.62f, 1f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = new Color(0.72f, 0.74f, 0.75f, 1f);
+            RenderSettings.fogDensity = 0.0065f;
 
             // 2. 创建集中编排器节点。
             GameObject orchestratorRoot = new GameObject("WorldOrchestrators");
@@ -363,6 +434,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 playerInstance.AddComponent<PlayerCombatResilienceController>();
             PlayerEconomyAndMechState economyAndMechState =
                 playerInstance.AddComponent<PlayerEconomyAndMechState>();
+            WastelandSliceDresser.TryAttachSyntyPlayerVisual(playerControl);
 
             // 4. 配置主相机 CinemachineBrain 与第三人称跟随虚拟相机。
             Camera mainCamera = Camera.main;
@@ -392,6 +464,14 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
             // 5. 装配 HUD Canvas（StatsPanel + WeaponPanel）并绑定到 PlayerUIControl，避免空引用异常。
             WirePlayerHudCanvas(playerControl);
+
+            // 5.5 如本机已安装 SimpleMCPBridge，自动挂载 MCPBridge 预制体便于 PlayMode 一键连桥试玩。
+            GameObject mcpBridgePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(McpBridgePrefabPath);
+            if (mcpBridgePrefab != null)
+            {
+                GameObject bridgeInstance = (GameObject)PrefabUtility.InstantiatePrefab(mcpBridgePrefab);
+                bridgeInstance.name = "SimpleMCPBridge";
+            }
 
             // 6. 统一绑定所有序列化引用。
             BindSerializedReference(floatingOriginOrchestrator, "streamingSettings", streamingSettings);
@@ -426,6 +506,53 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
             EditorSceneManager.SaveScene(persistentScene, PersistentScenePath);
             SetSceneAsPrimaryInBuildSettings(PersistentScenePath);
+        }
+
+        private static void UpgradeGreyboxGroundMaterialsToFastLitWastelandPalette()
+        {
+            Shader fastLitShader = Shader.Find("URP/FastLit") ?? Shader.Find("Universal Render Pipeline/Lit");
+            if (fastLitShader == null)
+            {
+                return;
+            }
+
+            ApplyWastelandSoilStyle(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/GreyboxGroundLight.mat",
+                fastLitShader,
+                new Color(0.56f, 0.54f, 0.50f, 1f));
+            ApplyWastelandSoilStyle(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/GreyboxGroundDark.mat",
+                fastLitShader,
+                new Color(0.48f, 0.46f, 0.43f, 1f));
+        }
+
+        private static void ApplyWastelandSoilStyle(string materialPath, Shader targetShader, Color soilColor)
+        {
+            Material groundMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (groundMaterial == null)
+            {
+                return;
+            }
+
+            groundMaterial.shader = targetShader;
+            if (groundMaterial.HasProperty("_Color"))
+            {
+                groundMaterial.SetColor("_Color", soilColor);
+            }
+            if (groundMaterial.HasProperty("_BaseColor"))
+            {
+                groundMaterial.SetColor("_BaseColor", soilColor);
+            }
+            if (groundMaterial.HasProperty("_Metallic"))
+            {
+                groundMaterial.SetFloat("_Metallic", 0.04f);
+            }
+            if (groundMaterial.HasProperty("_Smoothness"))
+            {
+                groundMaterial.SetFloat("_Smoothness", 0.14f);
+            }
+
+            EditorUtility.SetDirty(groundMaterial);
         }
 
         private static Material GetOrCreateUrpMaterial(string materialAssetPath, Color baseColor)

@@ -329,6 +329,10 @@ namespace FTGameWorld.Editor
             CreateCornerBoundaryPillars(chunkRoot.transform, chunkSizeMeters, landmarkMaterial);
             CreateCenterCoordinateMarker(chunkRoot.transform, coordinate, chunkSizeMeters, landmarkMaterial);
 
+            // 保存时先隐藏根节点，待运行时 ChunkRootPositionSynchronizer 摆放至正确相对偏移后再激活，
+            // 彻底消除异步叠加加载时在 (0, 0, 0) 原点短暂闪烁一帧或地板 Z-Fighting 的问题。
+            chunkRoot.SetActive(false);
+
             EditorSceneManager.SaveScene(chunkScene, sceneAssetPath);
         }
 

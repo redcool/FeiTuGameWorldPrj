@@ -41,7 +41,31 @@ namespace FTGameWorld.Streaming
                 currentOriginChunkCoordinate,
                 chunkSizeMeters);
 
-            ShiftSceneRoots(chunkHandle, targetOffset);
+            PlaceAndActivateNewlyLoadedSceneRoots(chunkHandle, targetOffset);
+        }
+
+        private void PlaceAndActivateNewlyLoadedSceneRoots(LoadedChunkHandle chunkHandle, Vector3 targetWorldPosition)
+        {
+            if (chunkHandle == null || !chunkHandle.LoadedScene.IsValid() || !chunkHandle.LoadedScene.isLoaded)
+            {
+                return;
+            }
+
+            rootObjectBuffer.Clear();
+            chunkHandle.LoadedScene.GetRootGameObjects(rootObjectBuffer);
+
+            for (int rootIndex = 0; rootIndex < rootObjectBuffer.Count; rootIndex++)
+            {
+                GameObject rootObject = rootObjectBuffer[rootIndex];
+                if (rootObject != null)
+                {
+                    rootObject.transform.position = targetWorldPosition;
+                    if (!rootObject.activeSelf)
+                    {
+                        rootObject.SetActive(true);
+                    }
+                }
+            }
         }
 
         public void OnFloatingOriginShift(Vector3 worldShiftDelta, WorldChunkCoordinate newOriginChunkCoordinate)

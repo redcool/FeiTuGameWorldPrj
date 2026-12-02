@@ -6,6 +6,14 @@
 - `z`：大功能版本（版本承诺的功能清单全部完成并验证后才升级）
 - `w`：小版本（修正、细项新增与日常迭代）
 
+## [0.0.4.0] - 2026-12-02
+### 里程碑完成（阶段 3：Synty Polygon 废土 4 区块实景切片 + `PowerXXX` Shader 升级 + GPU 实机视觉验收）
+- 新增 `SyntyAssetImportAndShaderUpgrader`，完成本地 Synty Apocalypse / Military / Apocalypse HUD 三个商业包导入、隔离归档至 `ExternalArt/`（`.gitignore` 严格保护）并批量升级 166 个材质至 **`URP/FastLit`**（场景/废土地表）与 **`URP/pbr1`**（角色）。
+- 新增 `WastelandSliceDresser` 与 `AnimatorStateMirror`，精装小说前四章 4 区块实景路线：`(0,0)` 03 号掩体与营房 → `(1,0)` 废墟公路与废车阵 → `(2,0)` 青岩镇西入口废墟街区 → `(2,1)` 白河断桥前哨 Boss 试炼场；零侵入替换主角为 Synty 废土求生者（含红披风标识）、敌人为 Synty 黑色战术机械感单位。
+- 根治 `FTGameWorld` 异步叠加加载时新区块在 `(0, 0, 0)` 原点闪现 1 帧引发重影与地板 Z-Fighting 的底层隐患（`ChunkRoot` 保存时默认隐藏，由 `ChunkRootPositionSynchronizer` 定位后再激活）。
+- 在 `PersistentWorld.unity` 自动装配 `SimpleMCPBridge` 预制体、废土灰白雾效与柔和补光，新增 GPU 实机截屏与零粉红材质验收测试 `VisualSliceCapturePlayModeTests`。
+- 全量实机验收通过：**EditMode 20/20 + GPU PlayMode 4/4 全绿**，4 张 1280×720 实景截图全部目视验货通过，夜班决策记录归档于 `docs/夜班-20261202.md`。
+
 ## [0.0.3.2] - 2026-12-02
 ### 新增（阶段 3A：双模式适中难度死亡决策 + 高熵合金经济 + 二进制数值表实装）
 - `PowerUtilities` 子仓库按规范升至 `v(2.0.25.0)` 并推送 `AICode/CsvBinaryTable` 独立模块。

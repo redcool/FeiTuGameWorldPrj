@@ -16,9 +16,9 @@
 
 | 优先级 | 用途（对应《废土中的正义》） | 本地路径（`F:\Assets`） | 状态 |
 |---|---|---|---|
-| **P0（阶段 3 首包）** | 青岩镇废墟、荒原公路、废车、求生者角色 | `F:\Assets\Assets\Synty Studios\Polygon\POLYGON - APOCALYPSE PACK.unitypackage` | 待阶段 3 导入 |
-| **P0（阶段 3 首包）** | 废土风格血条/精力条/UI 面板 | `F:\Assets\Assets\Synty Studios\ui\INTERFACE - Apocalypse HUD - UI v1.0.1.unitypackage` | 待阶段 3 导入 |
-| **P1（阶段 3 掩体/禁区）** | 旧军事禁区、03 号掩体、路障工事 | `F:\Assets\Assets\Synty Studios\Polygon\POLYGON - Military Pack v1.01.unitypackage` | 待阶段 3 导入 |
+| **P0（阶段 3 首包）** | 青岩镇废墟、荒原公路、废车、求生者角色 | `F:\Assets\Assets\Synty Studios\Polygon\POLYGON - APOCALYPSE PACK.unitypackage` | 已本地导入 `ExternalArt/`（gitignore） |
+| **P0（阶段 3 首包）** | 废土风格血条/精力条/UI 面板 | `F:\Assets\Assets\Synty Studios\ui\INTERFACE - Apocalypse HUD - UI v1.0.1.unitypackage` | 已本地导入 `ExternalArt/`（gitignore，阶段 4 替换 UI） |
+| **P1（阶段 3 掩体/禁区）** | 旧军事禁区、03 号掩体、路障工事 | `F:\Assets\Assets\Synty Studios\Polygon\POLYGON - Military Pack v1.01.unitypackage` | 已本地导入 `ExternalArt/`（gitignore） |
 | **P1（阶段 3 研究所）** | 719 研究所、天启机械视觉、量子传送点 | `F:\Assets\Assets\Synty Studios\Polygon\POLYGON - Sci-Fi City Pack v1.18.unitypackage` | 待阶段 3 导入 |
 | **P2（特效与优化）** | 粒子特效 + 自动 LOD + 白模扩充 | `POLYGON - Particle FX v1.0.unitypackage`、`Poly Few Mesh Simplifier and Auto LOD Generator 5.7.unitypackage` | 待按需导入 |
 
