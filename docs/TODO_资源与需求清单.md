@@ -47,6 +47,7 @@
 ---
 
 ## 三、已完成项（归档）
+- [x] `2026-12-02` 阶段 1 里程碑 `v0.0.2.0` 验收通过：`FTGameWorld` 独立大世界模块 + 5×5（500m×500m）灰盒大世界 + `Player1` 接入 + EditMode(6/6) & PlayMode(1/1) 全绿。
 - [x] `2026-12-01` 确认统一项目命名 `FeiTuGameWorld`、远程仓库 `FeiTuGameWorldPrj.git`。
 - [x] `2026-12-01` 将 `Assets/BoxSouls/BoxSoulsArts` 移至 `Assets/BoxSoulsArts`，保持 `BoxSouls` 子模块干净。
 - [x] `2026-12-01` 安装 `com.unity.addressables`（1.21.21）与 `com.simplemcpbridge`。

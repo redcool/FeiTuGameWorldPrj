@@ -1,0 +1,290 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b10e417e8559b944ae9ab29d816ebc0, type: 3}
+  m_Name: WorldChunkCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - coordinate:
+      chunkX: -2
+      chunkZ: -2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, -2)"
+    sceneName: WorldChunk_-2_-2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_-2.unity
+    sceneReference:
+      m_AssetGUID: 020e9cfbf61477d4887557b5b3f266f5
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -2
+      chunkZ: -1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, -1)"
+    sceneName: WorldChunk_-2_-1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_-1.unity
+    sceneReference:
+      m_AssetGUID: 24114ef48c8717b488e79e2e7ddb9d29
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -2
+      chunkZ: 0
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, 0)"
+    sceneName: WorldChunk_-2_0
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_0.unity
+    sceneReference:
+      m_AssetGUID: 02381dad12f17fd49b58d92b70d34a02
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -2
+      chunkZ: 1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, 1)"
+    sceneName: WorldChunk_-2_1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_1.unity
+    sceneReference:
+      m_AssetGUID: 3835e107ef2dff14da12b0fe62c4f823
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -2
+      chunkZ: 2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, 2)"
+    sceneName: WorldChunk_-2_2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_2.unity
+    sceneReference:
+      m_AssetGUID: 1b81236a3fd8f114487395eb21df363b
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -1
+      chunkZ: -2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, -2)"
+    sceneName: WorldChunk_-1_-2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_-2.unity
+    sceneReference:
+      m_AssetGUID: 4e6241d252e6d3648995b10fd86f6ff0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -1
+      chunkZ: -1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, -1)"
+    sceneName: WorldChunk_-1_-1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_-1.unity
+    sceneReference:
+      m_AssetGUID: bcd9badfef76ff046bcd5cda835b98d0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -1
+      chunkZ: 0
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, 0)"
+    sceneName: WorldChunk_-1_0
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_0.unity
+    sceneReference:
+      m_AssetGUID: f9367ef1411e2ab44b7b36f7a91cd066
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -1
+      chunkZ: 1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, 1)"
+    sceneName: WorldChunk_-1_1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_1.unity
+    sceneReference:
+      m_AssetGUID: f88a2280165b9db448fe5dce9ca5efd0
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: -1
+      chunkZ: 2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, 2)"
+    sceneName: WorldChunk_-1_2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_2.unity
+    sceneReference:
+      m_AssetGUID: d22ab51f234790a488056ab585480ba8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 0
+      chunkZ: -2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, -2)"
+    sceneName: WorldChunk_0_-2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_-2.unity
+    sceneReference:
+      m_AssetGUID: 615279f072790c94cb4e917ad4ea8ccd
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 0
+      chunkZ: -1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, -1)"
+    sceneName: WorldChunk_0_-1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_-1.unity
+    sceneReference:
+      m_AssetGUID: 114ac55c5670c894aa49fcb54485bb14
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 0
+      chunkZ: 0
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, 0)"
+    sceneName: WorldChunk_0_0
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_0.unity
+    sceneReference:
+      m_AssetGUID: 0cf652a1ebbd52f4b8650bb70747d4ab
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 0
+      chunkZ: 1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, 1)"
+    sceneName: WorldChunk_0_1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_1.unity
+    sceneReference:
+      m_AssetGUID: e62f451e9264d2a44994f35f98a43e6f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 0
+      chunkZ: 2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, 2)"
+    sceneName: WorldChunk_0_2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_2.unity
+    sceneReference:
+      m_AssetGUID: 1e384eb7d615aa1419443d474170200a
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 1
+      chunkZ: -2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, -2)"
+    sceneName: WorldChunk_1_-2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_-2.unity
+    sceneReference:
+      m_AssetGUID: 6e4cf4624535b534c8f150b3fe9b9bae
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 1
+      chunkZ: -1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, -1)"
+    sceneName: WorldChunk_1_-1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_-1.unity
+    sceneReference:
+      m_AssetGUID: 1621a64430fddea4db46633966c3f6f8
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 1
+      chunkZ: 0
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, 0)"
+    sceneName: WorldChunk_1_0
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_0.unity
+    sceneReference:
+      m_AssetGUID: 83792f6c507afc94785f79b924876a6f
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 1
+      chunkZ: 1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, 1)"
+    sceneName: WorldChunk_1_1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_1.unity
+    sceneReference:
+      m_AssetGUID: a400f287a59454e41bf291d32f1cdd8e
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 1
+      chunkZ: 2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, 2)"
+    sceneName: WorldChunk_1_2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_2.unity
+    sceneReference:
+      m_AssetGUID: a6307de0e686fd24fa352f2d3b949d64
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 2
+      chunkZ: -2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, -2)"
+    sceneName: WorldChunk_2_-2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_-2.unity
+    sceneReference:
+      m_AssetGUID: de691ff49efb2ba48b31eda2cfef1c59
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 2
+      chunkZ: -1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, -1)"
+    sceneName: WorldChunk_2_-1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_-1.unity
+    sceneReference:
+      m_AssetGUID: 578f1bd8baf7572429fce00fc652e573
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 2
+      chunkZ: 0
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, 0)"
+    sceneName: WorldChunk_2_0
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_0.unity
+    sceneReference:
+      m_AssetGUID: e713b65b1523e3740a40664aba755e70
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 2
+      chunkZ: 1
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, 1)"
+    sceneName: WorldChunk_2_1
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_1.unity
+    sceneReference:
+      m_AssetGUID: 2236c237cf5c1c549823e16d05a11507
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0
+  - coordinate:
+      chunkX: 2
+      chunkZ: 2
+    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, 2)"
+    sceneName: WorldChunk_2_2
+    sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_2.unity
+    sceneReference:
+      m_AssetGUID: 2e677997bcd51314fb62c9d0ed0c8add
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0

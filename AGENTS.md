@@ -9,8 +9,9 @@
 
 | 目录 | 归属 | 规则 |
 |---|---|---|
-| `Assets/FeiTuGameWorld/` | 主仓库本体（`redcool/FeiTuGameWorldPrj.git`） | 本项目所有新增代码、场景、数据、配置均放于此，按功能模块分子目录；商业/外部素材放 `ExternalArt/`（不入库） |
-| `Assets/BoxSouls/` | Git 子模块（`redcool/BoxSouls.git`） | 通用魂类角色控制器底座；保持与 GitHub 同步干净 |
+| `Assets/FeiTuGameWorld/` | 主仓库本体（`redcool/FeiTuGameWorldPrj.git`） | 组合器与《废土中的正义》专属内容（场景、数据、配置、胶水适配）；商业/外部素材放 `ExternalArt/`（不入库） |
+| `Assets/FTGameWorld/` | 独立大世界通用模块（未来拆为子模块 `FTGameWorld`） | 零业务耦合的 100×100 流式加载与原点漂移引擎层，严禁反向引用 `FeiTuGameWorld` 或 `BoxSouls` |
+| `Assets/BoxSouls/` | Git 子模块（`redcool/BoxSouls.git`，后续可演进为 `FTGamePerson`） | 通用魂类角色控制器底座；保持与 GitHub 同步干净 |
 | `Assets/BoxSoulsArts/` | 本地解压资源（gitignore） | 从 `BoxSouls` 压缩包解压出的本地可用美术与动作资源，不提交主仓库 |
 | `Assets/PowerXXX/` | Git 子模块（`redcool/PowerXXX.git`） | 通用 Unity 增强工具包（含 20 个内部子模块）；默认作为只读依赖使用，不随意修改其内部代码 |
 | `tmp/` | 本地临时目录（gitignore） | 所有临时代码、日志、配置备份一律放于此 |

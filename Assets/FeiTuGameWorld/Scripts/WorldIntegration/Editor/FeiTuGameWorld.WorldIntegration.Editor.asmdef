@@ -1,0 +1,23 @@
+{
+    "name": "FeiTuGameWorld.WorldIntegration.Editor",
+    "rootNamespace": "FeiTuGameWorld.WorldIntegration.Editor",
+    "references": [
+        "FeiTuGameWorld.WorldIntegration",
+        "FTGameWorld",
+        "FTGameWorld.Editor",
+        "BoxSouls2",
+        "Cinemachine",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

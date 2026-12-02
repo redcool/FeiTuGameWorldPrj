@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: WorldChunks
+  m_EditorClassIdentifier: 
+  m_GroupName: WorldChunks
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 759e73a64bd386f4d9fc9cc3af0d8b52
+  m_SerializeEntries:
+  - m_GUID: 020e9cfbf61477d4887557b5b3f266f5
+    m_Address: WorldChunk_-2_-2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 02381dad12f17fd49b58d92b70d34a02
+    m_Address: WorldChunk_-2_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cf652a1ebbd52f4b8650bb70747d4ab
+    m_Address: WorldChunk_0_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 114ac55c5670c894aa49fcb54485bb14
+    m_Address: WorldChunk_0_-1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1621a64430fddea4db46633966c3f6f8
+    m_Address: WorldChunk_1_-1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1b81236a3fd8f114487395eb21df363b
+    m_Address: WorldChunk_-2_2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1e384eb7d615aa1419443d474170200a
+    m_Address: WorldChunk_0_2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2236c237cf5c1c549823e16d05a11507
+    m_Address: WorldChunk_2_1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 24114ef48c8717b488e79e2e7ddb9d29
+    m_Address: WorldChunk_-2_-1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e677997bcd51314fb62c9d0ed0c8add
+    m_Address: WorldChunk_2_2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3835e107ef2dff14da12b0fe62c4f823
+    m_Address: WorldChunk_-2_1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e6241d252e6d3648995b10fd86f6ff0
+    m_Address: WorldChunk_-1_-2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 578f1bd8baf7572429fce00fc652e573
+    m_Address: WorldChunk_2_-1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 615279f072790c94cb4e917ad4ea8ccd
+    m_Address: WorldChunk_0_-2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e4cf4624535b534c8f150b3fe9b9bae
+    m_Address: WorldChunk_1_-2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 83792f6c507afc94785f79b924876a6f
+    m_Address: WorldChunk_1_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a400f287a59454e41bf291d32f1cdd8e
+    m_Address: WorldChunk_1_1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a6307de0e686fd24fa352f2d3b949d64
+    m_Address: WorldChunk_1_2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bcd9badfef76ff046bcd5cda835b98d0
+    m_Address: WorldChunk_-1_-1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d22ab51f234790a488056ab585480ba8
+    m_Address: WorldChunk_-1_2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: de691ff49efb2ba48b31eda2cfef1c59
+    m_Address: WorldChunk_2_-2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e62f451e9264d2a44994f35f98a43e6f
+    m_Address: WorldChunk_0_1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e713b65b1523e3740a40664aba755e70
+    m_Address: WorldChunk_2_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f88a2280165b9db448fe5dce9ca5efd0
+    m_Address: WorldChunk_-1_1
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f9367ef1411e2ab44b7b36f7a91cd066
+    m_Address: WorldChunk_-1_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 945178deb96234149ae426b8e538f8f8, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f55c7ade41155224ba637227edd2a8ec, type: 2}
+    - {fileID: 11400000, guid: 0e0f840b721d48f49babbddb56a3b2cd, type: 2}

@@ -6,8 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/FeiTuGameWorld/Scenes/PersistentWorld.unity
+    guid: f7befd021ae4a3c49a474f77058683a5
+  - enabled: 1
     path: Assets/URP/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: f51c18169c30b024b9dd93109a56d907,
+      type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: fe46823d7b2198341b95c6c4109e8859,
       type: 2}

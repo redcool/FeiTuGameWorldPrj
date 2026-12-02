@@ -6,6 +6,21 @@
 - `z`：大功能版本（版本承诺的功能清单全部完成并验证后才升级）
 - `w`：小版本（修正、细项新增与日常迭代）
 
+## [0.0.2.0] - 2026-12-02
+### 里程碑完成（阶段 1：100×100 大场景流式加载 + 原点漂移闭环）
+- 新增 `FeiTuGameWorld.WorldIntegration` 组合胶水层（`PlayerWorldIntegrationOrchestrator`、`FeiTuWorldBuilder`），零侵入接入 `BoxSouls` `Player1`、Cinemachine 第三人称相机与 HUD，并实现开局区块未就绪时的重力稳定保护。
+- 一键生成 5×5（25 块、500m×500m）URP 灰盒区块场景（`Assets/FeiTuGameWorld/Scenes/WorldChunks/`）、注册 Addressables `WorldChunks` 分组与 `WorldChunkCatalog`，并构建可运行常驻引导场景 `PersistentWorld.unity`。
+- 修复 `AddressableChunkSceneLoader` 卸载句柄 `autoReleaseHandle` 生命周期问题，确保 Addressables `1.22.3` 卸载零异常。
+- 新增 PlayMode 端到端集成测试（`WorldStreamingPlayModeTests`），Unity `2022.3.62f2` 实机验证 **EditMode 6/6 + PlayMode 1/1 零警告全绿通过**。
+
+## [0.0.1.1] - 2026-12-01
+### 新增（阶段 1：FTGameWorld 独立大世界模块原型代码）
+- 新建零业务耦合的独立大世界模块 `Assets/FTGameWorld/`（为后续拆为独立 Git 子模块做好结构准备）。
+- 实现双精度逻辑坐标与区块整数坐标换算（`WorldChunkCoordinate`、`LogicalWorldPosition`、`WorldCoordinateConverter`）。
+- 实现原生整格原点漂移编排器（`FloatingOriginOrchestrator`）及 `Rigidbody`、`Cinemachine`、`ParticleSystem` 适配器，并内置 25m 滞回缓冲杜绝边界来回抖动。
+- 实现 Addressables + SceneManager 双通道流式加载编排器（`WorldStreamingOrchestrator`）、滞回规划器（`ChunkLoadPlanCalculator`）、区块根坐标同步器（`ChunkRootPositionSynchronizer`）与兼容新输入系统的 F3 调试面板（`WorldStreamingDebugOverlay`）。
+- 新增编辑器一键生成器 `WorldChunkGeneratorWindow`（生成 N×N 100×100 URP 灰盒区块、自动登记 `WorldChunkCatalog` 与 Addressables、生成 `PersistentWorld.unity`）及 6 个 NUnit EditMode 单元测试。
+
 ## [0.0.1.0] - 2026-12-01
 ### 完成（阶段 0：工程重组与底座搭建）
 - 初始化 `FeiTuGameWorld` 主仓库 Git 结构，绑定远程 `https://github.com/redcool/FeiTuGameWorldPrj.git`，配置 Unity `.gitignore`。
