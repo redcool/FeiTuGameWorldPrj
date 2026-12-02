@@ -3,6 +3,7 @@
     "rootNamespace": "FeiTuGameWorld.PlayModeTests",
     "references": [
         "FeiTuGameWorld.WorldIntegration",
+        "FeiTuGameWorld.Combat",
         "FTGameWorld",
         "BoxSouls2",
         "Cinemachine",

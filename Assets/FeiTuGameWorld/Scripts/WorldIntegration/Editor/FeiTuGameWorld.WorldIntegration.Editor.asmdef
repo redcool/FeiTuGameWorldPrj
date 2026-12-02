@@ -3,6 +3,7 @@
     "rootNamespace": "FeiTuGameWorld.WorldIntegration.Editor",
     "references": [
         "FeiTuGameWorld.WorldIntegration",
+        "FeiTuGameWorld.Combat",
         "FTGameWorld",
         "FTGameWorld.Editor",
         "BoxSouls2",

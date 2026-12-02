@@ -40,8 +40,10 @@
 
 ---
 
-## 三、已完成项（归档）
+## 三、已完成项与上游备忘（归档）
+- [x] `2026-12-02` 阶段 2 里程碑 `v0.0.3.0` 验收通过：轻魂类战斗闭环（天启初级抹杀者 AI + 红光前摇 + 翻滚无敌帧 + 03 号掩体按 E 休整 + 跨原点漂移重生），EditMode(11/11) & PlayMode(2/2) 全绿。
 - [x] `2026-12-02` 阶段 1 里程碑 `v0.0.2.0` 验收通过：`FTGameWorld` 独立大世界模块 + 5×5（500m×500m）灰盒大世界 + `Player1` 接入 + EditMode(6/6) & PlayMode(1/1) 全绿。
+- [ ] **上游 `BoxSouls` 顺手修补备忘**（不阻塞本项目，已在本项目战斗层绕开）：`Assets/BoxSouls/Scripts/Data/Stats/AttackDefenceTools.cs` 第 15 行 `Min(0, a.attack - b.defence)` 应为 `Max(0, ...)`；`PlayerCamera.cs` 第 81 行 `Time.time * 2` 应为 `Time.deltaTime * 2`；`PlayerWeaponControl.cs` 第 54 行 `rightSocket` 在左手分支也会被覆盖。
 - [x] `2026-12-01` 确认统一项目命名 `FeiTuGameWorld`、远程仓库 `FeiTuGameWorldPrj.git`。
 - [x] `2026-12-01` 将 `Assets/BoxSouls/BoxSoulsArts` 移至 `Assets/BoxSoulsArts`，保持 `BoxSouls` 子模块干净。
 - [x] `2026-12-01` 安装 `com.unity.addressables`（1.21.21）与 `com.simplemcpbridge`。

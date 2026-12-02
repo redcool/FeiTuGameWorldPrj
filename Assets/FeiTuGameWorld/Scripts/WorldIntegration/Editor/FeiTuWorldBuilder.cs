@@ -2,6 +2,11 @@ using System;
 using System.Collections.Generic;
 using BoxSouls;
 using Cinemachine;
+using FeiTuGameWorld.Combat.Data;
+using FeiTuGameWorld.Combat.Enemies;
+using FeiTuGameWorld.Combat.Player;
+using FeiTuGameWorld.Combat.Shelter;
+using FTGameWorld.Coordinates;
 using FTGameWorld.Data;
 using FTGameWorld.Diagnostics;
 using FTGameWorld.Editor;
@@ -17,18 +22,20 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 {
     /// <summary>
     /// 《废土中的正义》5x5 灰盒大世界与常驻引导场景一键构建器。
-    /// 复用 FTGameWorld.Editor 的区块生成管线，并自动装配 BoxSouls 的 Player1、Cinemachine 相机与 HUD。
+    /// 复用 FTGameWorld.Editor 的区块生成管线，并自动装配 BoxSouls 的 Player1、Cinemachine 相机、
+    /// HUD、03 号掩体安全点以及分布在多个区块中的天启初级抹杀者原型敌人。
     /// </summary>
     public static class FeiTuWorldBuilder
     {
         private const string OutputRootFolder = "Assets/FeiTuGameWorld";
         private const string PersistentScenePath = "Assets/FeiTuGameWorld/Scenes/PersistentWorld.unity";
+        private const string EnemyProfileAssetPath = "Assets/FeiTuGameWorld/Data/ApocalypseHunterProfile.asset";
         private const string PlayerPrefabPath = "Assets/BoxSouls/Prefabs/Characters/Player1.prefab";
         private const string StatsPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/StatsPanel.prefab";
         private const string WeaponPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/WeaponPanel.prefab";
         private const string ModuleName = nameof(FeiTuWorldBuilder);
 
-        [MenuItem("FeiTuGameWorld/Build 5x5 Greybox World (with Player1)")]
+        [MenuItem("FeiTuGameWorld/Build 5x5 Greybox World (with Player1 + Combat)")]
         public static void BuildFiveByFiveWorldMenu()
         {
             BuildFiveByFiveWorldInternal();
@@ -64,13 +71,193 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 out WorldStreamingSettings streamingSettings,
                 out WorldChunkCatalog chunkCatalog);
 
+            EnemyCombatProfile hunterProfile = EnsureDefaultEnemyProfileAsset();
+            PopulateCombatEncountersAndShelter(chunkCatalog, hunterProfile);
             BuildPersistentWorldScene(streamingSettings, chunkCatalog);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             WorldStreamingLogger.LogInfo(
                 ModuleName,
-                "5x5（500m x 500m）灰盒大世界与 PersistentWorld.unity 构建完成。");
+                "5x5（500m x 500m）灰盒大世界、03 号掩体、天启初级抹杀者与 PersistentWorld.unity 构建完成。");
+        }
+
+        private static EnemyCombatProfile EnsureDefaultEnemyProfileAsset()
+        {
+            EnemyCombatProfile existingProfile = AssetDatabase.LoadAssetAtPath<EnemyCombatProfile>(EnemyProfileAssetPath);
+            if (existingProfile != null)
+            {
+                return existingProfile;
+            }
+
+            EnemyCombatProfile createdProfile = ScriptableObject.CreateInstance<EnemyCombatProfile>();
+            AssetDatabase.CreateAsset(createdProfile, EnemyProfileAssetPath);
+            return createdProfile;
+        }
+
+        private static void PopulateCombatEncountersAndShelter(
+            WorldChunkCatalog chunkCatalog,
+            EnemyCombatProfile hunterProfile)
+        {
+            Material shelterMaterial = GetOrCreateUrpMaterial(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ShelterWarmBeacon.mat",
+                new Color(1.0f, 0.82f, 0.36f, 1f));
+            Material enemyBodyMaterial = GetOrCreateUrpMaterial(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ApocalypseHunterBody.mat",
+                new Color(0.20f, 0.22f, 0.25f, 1f));
+            Material enemyVisorMaterial = GetOrCreateUrpMaterial(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ApocalypseHunterVisor.mat",
+                new Color(0.16f, 0.66f, 1.0f, 1f));
+
+            // 区块 (0, 0)：布放 03 号掩体安全点（出生点正前方 8m）与 1 个天启初级抹杀者（出生点东侧 14m）。
+            DecorateChunkScene(
+                chunkCatalog,
+                new WorldChunkCoordinate(0, 0),
+                chunkRoot =>
+                {
+                    CreateShelterCheckpointObject(chunkRoot, new Vector3(50f, 0f, 58f), shelterMaterial);
+                    CreateApocalypseHunterEnemy(
+                        chunkRoot,
+                        "ApocalypseHunter_0_0",
+                        new Vector3(64f, 1f, 50f),
+                        hunterProfile,
+                        enemyBodyMaterial,
+                        enemyVisorMaterial);
+                });
+
+            // 在周边四个关键探索区块布放巡逻敌人，用于验证流式加载/卸载与跨原点漂移战斗。
+            WorldChunkCoordinate[] patrolChunkCoordinates =
+            {
+                new WorldChunkCoordinate(1, 0),
+                new WorldChunkCoordinate(2, 0),
+                new WorldChunkCoordinate(0, 1),
+                new WorldChunkCoordinate(-1, 0)
+            };
+
+            for (int index = 0; index < patrolChunkCoordinates.Length; index++)
+            {
+                WorldChunkCoordinate coordinate = patrolChunkCoordinates[index];
+                DecorateChunkScene(
+                    chunkCatalog,
+                    coordinate,
+                    chunkRoot =>
+                    {
+                        CreateApocalypseHunterEnemy(
+                            chunkRoot,
+                            $"ApocalypseHunter_{coordinate.ChunkX}_{coordinate.ChunkZ}",
+                            new Vector3(50f, 1f, 38f),
+                            hunterProfile,
+                            enemyBodyMaterial,
+                            enemyVisorMaterial);
+                    });
+            }
+        }
+
+        private static void DecorateChunkScene(
+            WorldChunkCatalog chunkCatalog,
+            WorldChunkCoordinate coordinate,
+            Action<Transform> populateAction)
+        {
+            if (!chunkCatalog.TryGetEntry(coordinate, out WorldChunkEntry chunkEntry))
+            {
+                return;
+            }
+
+            Scene openedScene = EditorSceneManager.OpenScene(chunkEntry.SceneAssetPath, OpenSceneMode.Single);
+            GameObject[] rootObjects = openedScene.GetRootGameObjects();
+            Transform chunkRoot = rootObjects.Length > 0 ? rootObjects[0].transform : null;
+
+            if (chunkRoot == null)
+            {
+                GameObject createdRoot = new GameObject($"ChunkRoot_{coordinate.ChunkX}_{coordinate.ChunkZ}");
+                chunkRoot = createdRoot.transform;
+            }
+
+            populateAction(chunkRoot);
+            EditorSceneManager.SaveScene(openedScene);
+        }
+
+        private static void CreateShelterCheckpointObject(
+            Transform parentTransform,
+            Vector3 localPosition,
+            Material shelterMaterial)
+        {
+            GameObject shelterRoot = new GameObject("Shelter_03_Checkpoint");
+            shelterRoot.transform.SetParent(parentTransform, false);
+            shelterRoot.transform.localPosition = localPosition;
+            shelterRoot.AddComponent<ShelterCheckpoint>();
+
+            GameObject beaconPillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            beaconPillar.name = "WarmBeaconPillar";
+            beaconPillar.transform.SetParent(shelterRoot.transform, false);
+            beaconPillar.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            beaconPillar.transform.localScale = new Vector3(0.9f, 1.5f, 0.9f);
+            beaconPillar.GetComponent<Renderer>().sharedMaterial = shelterMaterial;
+
+            GameObject warmLightObject = new GameObject("ShelterWarmLight");
+            warmLightObject.transform.SetParent(shelterRoot.transform, false);
+            warmLightObject.transform.localPosition = new Vector3(0f, 3.2f, 0f);
+            Light warmLight = warmLightObject.AddComponent<Light>();
+            warmLight.type = LightType.Point;
+            warmLight.color = new Color(1.0f, 0.80f, 0.38f, 1f);
+            warmLight.range = 14f;
+            warmLight.intensity = 3.5f;
+
+            GameObject labelObject = new GameObject("ShelterLabel");
+            labelObject.transform.SetParent(shelterRoot.transform, false);
+            labelObject.transform.localPosition = new Vector3(0f, 3.8f, 0f);
+            TextMesh labelMesh = labelObject.AddComponent<TextMesh>();
+            labelMesh.text = "03 号掩体安全点";
+            labelMesh.anchor = TextAnchor.MiddleCenter;
+            labelMesh.alignment = TextAlignment.Center;
+            labelMesh.characterSize = 0.28f;
+            labelMesh.fontSize = 40;
+            labelMesh.color = new Color(1.0f, 0.88f, 0.52f, 1f);
+        }
+
+        private static void CreateApocalypseHunterEnemy(
+            Transform parentTransform,
+            string enemyObjectName,
+            Vector3 localPosition,
+            EnemyCombatProfile hunterProfile,
+            Material bodyMaterial,
+            Material visorMaterial)
+        {
+            GameObject enemyObject = new GameObject(enemyObjectName);
+            enemyObject.transform.SetParent(parentTransform, false);
+            enemyObject.transform.localPosition = localPosition;
+            enemyObject.tag = Consts.Tags.CanHit;
+
+            CapsuleCollider hurtbox = enemyObject.AddComponent<CapsuleCollider>();
+            hurtbox.height = 2.0f;
+            hurtbox.radius = 0.55f;
+            hurtbox.center = Vector3.zero;
+
+            GameObject bodyVisual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            bodyVisual.name = "HunterChassis";
+            bodyVisual.transform.SetParent(enemyObject.transform, false);
+            bodyVisual.transform.localPosition = Vector3.zero;
+            UnityEngine.Object.DestroyImmediate(bodyVisual.GetComponent<Collider>());
+            Renderer bodyRenderer = bodyVisual.GetComponent<Renderer>();
+            bodyRenderer.sharedMaterial = bodyMaterial;
+
+            GameObject visorVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            visorVisual.name = "HunterVisorAndBlade";
+            visorVisual.transform.SetParent(enemyObject.transform, false);
+            visorVisual.transform.localPosition = new Vector3(0f, 0.45f, 0.45f);
+            visorVisual.transform.localScale = new Vector3(0.65f, 0.25f, 0.35f);
+            UnityEngine.Object.DestroyImmediate(visorVisual.GetComponent<Collider>());
+            Renderer visorRenderer = visorVisual.GetComponent<Renderer>();
+            visorRenderer.sharedMaterial = visorMaterial;
+
+            EnemyVisualTelegraphFeedback visualFeedback = enemyObject.AddComponent<EnemyVisualTelegraphFeedback>();
+            BindSerializedReference(visualFeedback, "bodyRenderer", bodyRenderer);
+            BindSerializedReference(visualFeedback, "visorOrWeaponRenderer", visorRenderer);
+
+            EnemyCombatOrchestrator enemyOrchestrator = enemyObject.AddComponent<EnemyCombatOrchestrator>();
+            BindSerializedReference(enemyOrchestrator, "combatProfile", hunterProfile);
+            BindSerializedReference(enemyOrchestrator, "visualFeedback", visualFeedback);
+            BindSerializedReference(enemyOrchestrator, "hurtboxCollider", hurtbox);
         }
 
         private static void BuildPersistentWorldScene(
@@ -98,8 +285,10 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 orchestratorRoot.AddComponent<WorldStreamingDebugOverlay>();
             PlayerWorldIntegrationOrchestrator integrationOrchestrator =
                 orchestratorRoot.AddComponent<PlayerWorldIntegrationOrchestrator>();
+            PlayerRespawnOrchestrator respawnOrchestrator =
+                orchestratorRoot.AddComponent<PlayerRespawnOrchestrator>();
 
-            // 3. 实例化 BoxSouls Player1 预制体并挂接刚体原点漂移适配器。
+            // 3. 实例化 BoxSouls Player1 预制体并挂接原点漂移与受击保护组件。
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
             if (playerPrefab == null)
             {
@@ -118,6 +307,8 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
             RigidbodyFloatingOriginAdapter rigidbodyAdapter =
                 playerInstance.AddComponent<RigidbodyFloatingOriginAdapter>();
+            PlayerCombatResilienceController combatResilience =
+                playerInstance.AddComponent<PlayerCombatResilienceController>();
 
             // 4. 配置主相机 CinemachineBrain 与第三人称跟随虚拟相机。
             Camera mainCamera = Camera.main;
@@ -167,8 +358,37 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             BindSerializedReference(integrationOrchestrator, "playerControl", playerControl);
             BindSerializedReference(integrationOrchestrator, "playerVirtualCamera", virtualCamera);
 
+            BindSerializedReference(combatResilience, "playerControl", playerControl);
+            BindSerializedReference(respawnOrchestrator, "worldStreamingOrchestrator", worldStreamingOrchestrator);
+            BindSerializedReference(respawnOrchestrator, "floatingOriginOrchestrator", floatingOriginOrchestrator);
+            BindSerializedReference(respawnOrchestrator, "playerControl", playerControl);
+            BindSerializedReference(respawnOrchestrator, "playerCombatResilience", combatResilience);
+
             EditorSceneManager.SaveScene(persistentScene, PersistentScenePath);
             SetSceneAsPrimaryInBuildSettings(PersistentScenePath);
+        }
+
+        private static Material GetOrCreateUrpMaterial(string materialAssetPath, Color baseColor)
+        {
+            Material existingMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialAssetPath);
+            if (existingMaterial != null)
+            {
+                return existingMaterial;
+            }
+
+            Shader targetShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            Material createdMaterial = new Material(targetShader);
+            if (createdMaterial.HasProperty("_BaseColor"))
+            {
+                createdMaterial.SetColor("_BaseColor", baseColor);
+            }
+            else if (createdMaterial.HasProperty("_Color"))
+            {
+                createdMaterial.SetColor("_Color", baseColor);
+            }
+
+            AssetDatabase.CreateAsset(createdMaterial, materialAssetPath);
+            return createdMaterial;
         }
 
         private static void WirePlayerHudCanvas(PlayerControl playerControl)

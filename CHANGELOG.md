@@ -6,6 +6,15 @@
 - `z`：大功能版本（版本承诺的功能清单全部完成并验证后才升级）
 - `w`：小版本（修正、细项新增与日常迭代）
 
+## [0.0.3.0] - 2026-12-02
+### 里程碑完成（阶段 2：最小可玩轻魂类战斗闭环 + 03 号掩体安全点重生）
+- 新增独立战斗模块 `Assets/FeiTuGameWorld/Scripts/Combat/`（`FeiTuGameWorld.Combat.asmdef`），零侵入兼容 `BoxSouls` 武器伤害碰撞与锁定系统。
+- 实现统一伤害计算器 `CombatDamageCalculator`（规避上游 `BoxSouls.AttackDefenceTools.GetDamage` 中 `Min(0, ...)` 的历史笔误）。
+- 实现轻魂类敌人 AI 与战斗编排器 `EnemyCombatOrchestrator`（`Idle / Patrol / Chase / AttackWindup / AttackActive / AttackRecovery / Staggered / Dead`）、纯逻辑状态决策器 `EnemyStateDecisionCalculator`、`EnemyCombatProfile` 配置资产与 `MaterialPropertyBlock` 视觉前摇提示（常态天启霓虹蓝、蓄力警示红、受击白闪）。
+- 实现玩家受击保护与翻滚无敌帧桥接组件 `PlayerCombatResilienceController`，以及基于双精度逻辑坐标的 `ShelterCheckpoint`（03 号掩体安全点，按 `E` 休整回满）与 `PlayerRespawnOrchestrator`（支持跨多次原点漂移精准重生回掩体）。
+- 升级 `FeiTuWorldBuilder`，在 5×5 大世界中自动布放 03 号掩体与 5 处天启初级抹杀者原型敌人。
+- 实机测试验证通过：**EditMode 11/11 + PlayMode 2/2 全部绿灯通过**。
+
 ## [0.0.2.0] - 2026-12-02
 ### 里程碑完成（阶段 1：100×100 大场景流式加载 + 原点漂移闭环）
 - 新增 `FeiTuGameWorld.WorldIntegration` 组合胶水层（`PlayerWorldIntegrationOrchestrator`、`FeiTuWorldBuilder`），零侵入接入 `BoxSouls` `Player1`、Cinemachine 第三人称相机与 HUD，并实现开局区块未就绪时的重力稳定保护。

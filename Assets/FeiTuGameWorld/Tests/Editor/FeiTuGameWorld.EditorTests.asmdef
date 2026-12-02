@@ -1,0 +1,26 @@
+{
+    "name": "FeiTuGameWorld.EditorTests",
+    "rootNamespace": "FeiTuGameWorld.EditorTests",
+    "references": [
+        "FeiTuGameWorld.Combat",
+        "FTGameWorld",
+        "BoxSouls2",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
