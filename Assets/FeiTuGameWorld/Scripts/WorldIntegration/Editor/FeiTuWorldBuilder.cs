@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BoxSouls;
 using Cinemachine;
 using FeiTuGameWorld.Combat.Data;
+using FeiTuGameWorld.Combat.Death;
 using FeiTuGameWorld.Combat.Enemies;
 using FeiTuGameWorld.Combat.Player;
 using FeiTuGameWorld.Combat.Shelter;
@@ -12,6 +13,7 @@ using FTGameWorld.Diagnostics;
 using FTGameWorld.Editor;
 using FTGameWorld.FloatingOrigin;
 using FTGameWorld.Streaming;
+using PowerUtilities.AICode.CsvBinaryTable.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -30,6 +32,9 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
         private const string OutputRootFolder = "Assets/FeiTuGameWorld";
         private const string PersistentScenePath = "Assets/FeiTuGameWorld/Scenes/PersistentWorld.unity";
         private const string EnemyProfileAssetPath = "Assets/FeiTuGameWorld/Data/ApocalypseHunterProfile.asset";
+        private const string CsvTableSourceFolder = "Assets/FeiTuGameWorld/DataTables/Csv";
+        private const string BinaryTableOutputFolder = "Assets/FeiTuGameWorld/DataTables/Binary";
+        private const string EnemyBinaryTableAssetPath = "Assets/FeiTuGameWorld/DataTables/Binary/EnemyCombatTable.bytes";
         private const string PlayerPrefabPath = "Assets/BoxSouls/Prefabs/Characters/Player1.prefab";
         private const string StatsPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/StatsPanel.prefab";
         private const string WeaponPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/WeaponPanel.prefab";
@@ -60,6 +65,10 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
         private static void BuildFiveByFiveWorldInternal()
         {
+            // 先编译全部策划 CSV 数值表为二进制 .bytes，确保运行期敌人直接读取最新平衡数值。
+            CsvBinaryTableConverterWindow.ConvertDirectoryBatch(CsvTableSourceFolder, BinaryTableOutputFolder);
+            TextAsset enemyBinaryTableAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(EnemyBinaryTableAssetPath);
+
             WorldChunkGeneratorWindow.GenerateGreyboxChunksBatch(
                 targetOutputRootFolder: OutputRootFolder,
                 targetScenePrefix: "WorldChunk",
@@ -72,7 +81,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 out WorldChunkCatalog chunkCatalog);
 
             EnemyCombatProfile hunterProfile = EnsureDefaultEnemyProfileAsset();
-            PopulateCombatEncountersAndShelter(chunkCatalog, hunterProfile);
+            PopulateCombatEncountersAndShelter(chunkCatalog, hunterProfile, enemyBinaryTableAsset);
             BuildPersistentWorldScene(streamingSettings, chunkCatalog);
 
             AssetDatabase.SaveAssets();
@@ -97,7 +106,8 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
         private static void PopulateCombatEncountersAndShelter(
             WorldChunkCatalog chunkCatalog,
-            EnemyCombatProfile hunterProfile)
+            EnemyCombatProfile hunterProfile,
+            TextAsset enemyBinaryTableAsset)
         {
             Material shelterMaterial = GetOrCreateUrpMaterial(
                 "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ShelterWarmBeacon.mat",
@@ -121,6 +131,9 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                         "ApocalypseHunter_0_0",
                         new Vector3(64f, 1f, 50f),
                         hunterProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 1001,
+                        visualScale: 1.0f,
                         enemyBodyMaterial,
                         enemyVisorMaterial);
                 });
@@ -147,10 +160,38 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                             $"ApocalypseHunter_{coordinate.ChunkX}_{coordinate.ChunkZ}",
                             new Vector3(50f, 1f, 38f),
                             hunterProfile,
+                            enemyBinaryTableAsset,
+                            enemyTableId: 1001,
+                            visualScale: 1.0f,
                             enemyBodyMaterial,
                             enemyVisorMaterial);
                     });
             }
+
+            // 区块 (2, 1)：白河断桥前哨 Boss 挑战区（白河断桥重型巡逻机，表 ID=2001）。
+            DecorateChunkScene(
+                chunkCatalog,
+                new WorldChunkCoordinate(2, 1),
+                chunkRoot =>
+                {
+                    GameObject bossZoneObject = new GameObject("BaiHeBridge_BossEncounterZone");
+                    bossZoneObject.transform.SetParent(chunkRoot, false);
+                    bossZoneObject.transform.localPosition = new Vector3(50f, 0f, 50f);
+
+                    EnemyCombatOrchestrator bossEnemy = CreateApocalypseHunterEnemy(
+                        bossZoneObject.transform,
+                        "BaiHeHeavyPatrolBoss_2_1",
+                        new Vector3(0f, 1.5f, 4f),
+                        hunterProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 2001,
+                        visualScale: 1.55f,
+                        enemyBodyMaterial,
+                        enemyVisorMaterial);
+
+                    BossEncounterZone bossZone = bossZoneObject.AddComponent<BossEncounterZone>();
+                    BindSerializedReference(bossZone, "bossEnemy", bossEnemy);
+                });
         }
 
         private static void DecorateChunkScene(
@@ -215,17 +256,21 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             labelMesh.color = new Color(1.0f, 0.88f, 0.52f, 1f);
         }
 
-        private static void CreateApocalypseHunterEnemy(
+        private static EnemyCombatOrchestrator CreateApocalypseHunterEnemy(
             Transform parentTransform,
             string enemyObjectName,
             Vector3 localPosition,
             EnemyCombatProfile hunterProfile,
+            TextAsset enemyBinaryTableAsset,
+            int enemyTableId,
+            float visualScale,
             Material bodyMaterial,
             Material visorMaterial)
         {
             GameObject enemyObject = new GameObject(enemyObjectName);
             enemyObject.transform.SetParent(parentTransform, false);
             enemyObject.transform.localPosition = localPosition;
+            enemyObject.transform.localScale = Vector3.one * visualScale;
             enemyObject.tag = Consts.Tags.CanHit;
 
             CapsuleCollider hurtbox = enemyObject.AddComponent<CapsuleCollider>();
@@ -255,9 +300,12 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             BindSerializedReference(visualFeedback, "visorOrWeaponRenderer", visorRenderer);
 
             EnemyCombatOrchestrator enemyOrchestrator = enemyObject.AddComponent<EnemyCombatOrchestrator>();
+            BindSerializedReference(enemyOrchestrator, "enemyCombatBinaryTableAsset", enemyBinaryTableAsset);
+            BindSerializedInt(enemyOrchestrator, "enemyTableId", enemyTableId);
             BindSerializedReference(enemyOrchestrator, "combatProfile", hunterProfile);
             BindSerializedReference(enemyOrchestrator, "visualFeedback", visualFeedback);
             BindSerializedReference(enemyOrchestrator, "hurtboxCollider", hurtbox);
+            return enemyOrchestrator;
         }
 
         private static void BuildPersistentWorldScene(
@@ -287,8 +335,12 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 orchestratorRoot.AddComponent<PlayerWorldIntegrationOrchestrator>();
             PlayerRespawnOrchestrator respawnOrchestrator =
                 orchestratorRoot.AddComponent<PlayerRespawnOrchestrator>();
+            DeathDecisionOrchestrator deathDecisionOrchestrator =
+                orchestratorRoot.AddComponent<DeathDecisionOrchestrator>();
+            DeathDecisionOverlayUi deathDecisionOverlayUi =
+                orchestratorRoot.AddComponent<DeathDecisionOverlayUi>();
 
-            // 3. 实例化 BoxSouls Player1 预制体并挂接原点漂移与受击保护组件。
+            // 3. 实例化 BoxSouls Player1 预制体并挂接原点漂移、受击保护与高熵合金/机甲状态组件。
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
             if (playerPrefab == null)
             {
@@ -309,6 +361,8 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 playerInstance.AddComponent<RigidbodyFloatingOriginAdapter>();
             PlayerCombatResilienceController combatResilience =
                 playerInstance.AddComponent<PlayerCombatResilienceController>();
+            PlayerEconomyAndMechState economyAndMechState =
+                playerInstance.AddComponent<PlayerEconomyAndMechState>();
 
             // 4. 配置主相机 CinemachineBrain 与第三人称跟随虚拟相机。
             Camera mainCamera = Camera.main;
@@ -363,6 +417,12 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             BindSerializedReference(respawnOrchestrator, "floatingOriginOrchestrator", floatingOriginOrchestrator);
             BindSerializedReference(respawnOrchestrator, "playerControl", playerControl);
             BindSerializedReference(respawnOrchestrator, "playerCombatResilience", combatResilience);
+
+            BindSerializedReference(deathDecisionOrchestrator, "playerCombatResilience", combatResilience);
+            BindSerializedReference(deathDecisionOrchestrator, "playerEconomyAndMechState", economyAndMechState);
+            BindSerializedReference(deathDecisionOrchestrator, "playerRespawnOrchestrator", respawnOrchestrator);
+            BindSerializedReference(deathDecisionOverlayUi, "deathDecisionOrchestrator", deathDecisionOrchestrator);
+            BindSerializedReference(deathDecisionOverlayUi, "playerEconomyAndMechState", economyAndMechState);
 
             EditorSceneManager.SaveScene(persistentScene, PersistentScenePath);
             SetSceneAsPrimaryInBuildSettings(PersistentScenePath);
@@ -467,6 +527,20 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             if (property != null)
             {
                 property.objectReferenceValue = referenceValue;
+                serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void BindSerializedInt(
+            UnityEngine.Object targetObject,
+            string fieldName,
+            int intValue)
+        {
+            SerializedObject serializedObject = new SerializedObject(targetObject);
+            SerializedProperty property = serializedObject.FindProperty(fieldName);
+            if (property != null)
+            {
+                property.intValue = intValue;
                 serializedObject.ApplyModifiedPropertiesWithoutUndo();
             }
         }

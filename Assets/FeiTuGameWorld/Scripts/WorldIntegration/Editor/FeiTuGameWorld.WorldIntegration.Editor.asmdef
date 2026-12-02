@@ -6,6 +6,8 @@
         "FeiTuGameWorld.Combat",
         "FTGameWorld",
         "FTGameWorld.Editor",
+        "PowerUtilities.CsvBinaryTable",
+        "PowerUtilities.CsvBinaryTable.Editor",
         "BoxSouls2",
         "Cinemachine",
         "UnityEngine.UI"

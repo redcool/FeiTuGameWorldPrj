@@ -4,6 +4,7 @@
     "references": [
         "FTGameWorld",
         "BoxSouls2",
+        "PowerUtilities.CsvBinaryTable",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

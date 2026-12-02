@@ -11,9 +11,9 @@ using UnityEngine;
 namespace FeiTuGameWorld.Combat.Shelter
 {
     /// <summary>
-    /// 玩家死亡与大世界掩体重生集中编排器（Orchestrator）。
-    /// 使用双精度逻辑坐标记录激活的掩体位置，确保玩家在任意远端区块死亡并经历多次原点漂移后，
-    /// 仍能精准传送回安全掩体、触发目标区块流式刷新并恢复满状态。
+    /// 玩家传送、原地复活与大世界掩体重生执行编排器（Orchestrator）。
+    /// 当场景挂载了 DeathDecisionOrchestrator 时，由决策编排器接管玩家选项并调用本类执行具体落位与恢复；
+    /// 使用双精度逻辑坐标记录掩体位置，确保跨多次原点漂移仍能精准传送。
     /// </summary>
     public sealed class PlayerRespawnOrchestrator : MonoBehaviour
     {
@@ -33,7 +33,11 @@ namespace FeiTuGameWorld.Combat.Shelter
         [SerializeField]
         private PlayerCombatResilienceController playerCombatResilience;
 
-        [Header("重生配置")]
+        [Header("重生行为")]
+        [Tooltip("启用交互式双模式死亡弹窗（DeathDecisionOrchestrator）时应设为 false，由玩家自主选择重来/蛰伏/高熵合金复活/回基地。")]
+        [SerializeField]
+        private bool autoRespawnOnDeath = false;
+
         [Min(0.05f)]
         [SerializeField]
         private float respawnDelaySeconds = 1.0f;
@@ -41,9 +45,9 @@ namespace FeiTuGameWorld.Combat.Shelter
         private Coroutine activeRespawnCoroutine;
 
         public bool HasActiveCheckpoint { get; private set; }
-        public string ActiveShelterName { get; private set; } = "默认出生点";
+        public string ActiveShelterName { get; private set; } = "03 号掩体安全点";
         public LogicalWorldPosition ActiveCheckpointLogicalPosition { get; private set; } =
-            new LogicalWorldPosition(50d, 0.5d, 50d);
+            new LogicalWorldPosition(50d, 0.5d, 55.8d);
         public int TotalRespawnCount { get; private set; }
 
         public event Action<LogicalWorldPosition> PlayerRespawned;
@@ -71,6 +75,11 @@ namespace FeiTuGameWorld.Combat.Shelter
             }
         }
 
+        public void SetAutoRespawnOnDeath(bool enabled)
+        {
+            autoRespawnOnDeath = enabled;
+        }
+
         public void SetRespawnDelaySeconds(float delaySeconds)
         {
             respawnDelaySeconds = Mathf.Max(0.05f, delaySeconds);
@@ -89,40 +98,30 @@ namespace FeiTuGameWorld.Combat.Shelter
 
         public void TriggerImmediateRespawnNow()
         {
-            if (activeRespawnCoroutine != null)
-            {
-                StopCoroutine(activeRespawnCoroutine);
-                activeRespawnCoroutine = null;
-            }
-
-            ExecuteRespawnToActiveShelter();
+            RespawnAtActiveShelterNow();
         }
 
-        private void HandlePlayerDied()
+        /// <summary>
+        /// 回基地/安全掩体复活（用于“回基地复活”与 Boss 战“蛰伏”选项）。
+        /// </summary>
+        public void RespawnAtActiveShelterNow()
         {
-            if (activeRespawnCoroutine != null)
-            {
-                return;
-            }
-
-            activeRespawnCoroutine = StartCoroutine(RespawnAfterDelayCoroutine());
+            RespawnAtLogicalPositionNow(ActiveCheckpointLogicalPosition, ActiveShelterName);
         }
 
-        private IEnumerator RespawnAfterDelayCoroutine()
+        /// <summary>
+        /// 传送至任意双精度逻辑坐标并恢复满状态（用于 Boss 战“重来”回到开战点位）。
+        /// </summary>
+        public void RespawnAtLogicalPositionNow(LogicalWorldPosition targetLogicalPosition, string destinationLabel)
         {
-            yield return new WaitForSeconds(respawnDelaySeconds);
-            activeRespawnCoroutine = null;
-            ExecuteRespawnToActiveShelter();
-        }
+            CancelPendingAutoRespawn();
 
-        private void ExecuteRespawnToActiveShelter()
-        {
             if (playerControl == null)
             {
                 return;
             }
 
-            Vector3 targetUnityPosition = ResolveTargetUnityRespawnPosition();
+            Vector3 targetUnityPosition = ResolveTargetUnityPosition(targetLogicalPosition);
 
             Rigidbody playerRigidbody = playerControl.rigid != null
                 ? playerControl.rigid
@@ -145,27 +144,92 @@ namespace FeiTuGameWorld.Combat.Shelter
             TotalRespawnCount++;
             WorldStreamingLogger.LogInfo(
                 ModuleName,
-                $"玩家第 {TotalRespawnCount} 次重生完成：回到 {ActiveShelterName}（逻辑坐标={ActiveCheckpointLogicalPosition}）。");
+                $"玩家第 {TotalRespawnCount} 次重生完成：落点 {destinationLabel}（逻辑坐标={targetLogicalPosition}）。");
 
-            PlayerRespawned?.Invoke(ActiveCheckpointLogicalPosition);
+            PlayerRespawned?.Invoke(targetLogicalPosition);
         }
 
-        private Vector3 ResolveTargetUnityRespawnPosition()
+        /// <summary>
+        /// 野外驾驶机甲消耗高熵合金原地复活（保持当前逻辑坐标不变，满状态重返战斗）。
+        /// </summary>
+        public void ReviveOnSpotNow()
+        {
+            CancelPendingAutoRespawn();
+
+            if (playerControl == null)
+            {
+                return;
+            }
+
+            Rigidbody playerRigidbody = playerControl.rigid != null
+                ? playerControl.rigid
+                : playerControl.GetComponent<Rigidbody>();
+
+            if (playerRigidbody != null)
+            {
+                playerRigidbody.velocity = Vector3.zero;
+                playerRigidbody.angularVelocity = Vector3.zero;
+            }
+
+            playerCombatResilience?.RestoreFullHealthAndEnergy();
+            TotalRespawnCount++;
+
+            LogicalWorldPosition currentLogicalPosition = worldStreamingOrchestrator != null
+                ? worldStreamingOrchestrator.GetCurrentLogicalPosition()
+                : new LogicalWorldPosition(
+                    playerControl.transform.position.x,
+                    playerControl.transform.position.y,
+                    playerControl.transform.position.z);
+
+            WorldStreamingLogger.LogInfo(
+                ModuleName,
+                $"玩家第 {TotalRespawnCount} 次复活完成：机甲应急回路原地复活（逻辑坐标={currentLogicalPosition}）。");
+
+            PlayerRespawned?.Invoke(currentLogicalPosition);
+        }
+
+        private void HandlePlayerDied()
+        {
+            if (!autoRespawnOnDeath || activeRespawnCoroutine != null)
+            {
+                return;
+            }
+
+            activeRespawnCoroutine = StartCoroutine(RespawnAfterDelayCoroutine());
+        }
+
+        private IEnumerator RespawnAfterDelayCoroutine()
+        {
+            yield return new WaitForSeconds(respawnDelaySeconds);
+            activeRespawnCoroutine = null;
+            RespawnAtActiveShelterNow();
+        }
+
+        private void CancelPendingAutoRespawn()
+        {
+            if (activeRespawnCoroutine != null)
+            {
+                StopCoroutine(activeRespawnCoroutine);
+                activeRespawnCoroutine = null;
+            }
+        }
+
+        private Vector3 ResolveTargetUnityPosition(LogicalWorldPosition targetLogicalPosition)
         {
             if (floatingOriginOrchestrator != null &&
                 worldStreamingOrchestrator != null &&
                 worldStreamingOrchestrator.StreamingSettings != null)
             {
                 return WorldCoordinateConverter.LogicalToUnityPosition(
-                    ActiveCheckpointLogicalPosition,
+                    targetLogicalPosition,
                     floatingOriginOrchestrator.OriginChunkCoordinate,
                     worldStreamingOrchestrator.StreamingSettings.ChunkSizeMeters);
             }
 
             return new Vector3(
-                (float)ActiveCheckpointLogicalPosition.LogicalX,
-                (float)ActiveCheckpointLogicalPosition.LogicalY,
-                (float)ActiveCheckpointLogicalPosition.LogicalZ);
+                (float)targetLogicalPosition.LogicalX,
+                (float)targetLogicalPosition.LogicalY,
+                (float)targetLogicalPosition.LogicalZ);
         }
 
         private void ResolveMissingReferences()

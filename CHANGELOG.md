@@ -6,6 +6,16 @@
 - `z`：大功能版本（版本承诺的功能清单全部完成并验证后才升级）
 - `w`：小版本（修正、细项新增与日常迭代）
 
+## [0.0.3.2] - 2026-12-02
+### 新增（阶段 3A：双模式适中难度死亡决策 + 高熵合金经济 + 二进制数值表实装）
+- `PowerUtilities` 子仓库按规范升至 `v(2.0.25.0)` 并推送 `AICode/CsvBinaryTable` 独立模块。
+- `FeiTuGameWorld.Combat` 接入 `EnemyCombatTable.bytes` 运行期读表仓库（`EnemyCombatTableRepository`），`FeiTuWorldBuilder` 构建时自动编译 `Csv/*.csv → Binary/*.bytes` 并为各区块敌人与白河断桥 Boss（ID=2001，生命 180）注入数值与高熵合金掉落。
+- 实现高熵合金与机甲状态组件 `PlayerEconomyAndMechState`（支持原型期 `M` 键切换机甲状态）。
+- 实现双模式适中难度死亡策略（`DeathDecisionPolicy`、`DeathDecisionOrchestrator`、`DeathDecisionOverlayUi`、`BossEncounterZone`）：
+  - Boss 战死亡支持「重来（重置 Boss 并回到挑战入口）」与「蛰伏（平和退出回掩体继续养成）」。
+  - 野外死亡支持「驾驶机甲时花费 50 高熵合金原地复活」与「回基地复活」。
+- 全量实机验收通过：**EditMode 20/20 + PlayMode 3/3 全绿**。
+
 ## [0.0.3.1] - 2026-12-02
 ### 新增（长期记忆笔记系统 + CSV→二进制独立数值表模块）
 - 建立三层粒度项目开发笔记系统 `docs/dev_notes/`（`daily/`、`weekly/`、`monthly/`），沉淀数值存储方案、适中难度死亡设计（Boss 重来/蛰伏 + 野外机甲高熵合金原地复活/回基地）与 `PowerXXX` 高性能 Shader 选型手册，并写入 `AGENTS.md` 规范。

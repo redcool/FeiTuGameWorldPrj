@@ -1,6 +1,7 @@
 using System;
 using BoxSouls;
 using FeiTuGameWorld.Combat.Data;
+using FeiTuGameWorld.Combat.DataTables;
 using FeiTuGameWorld.Combat.Player;
 using FTGameWorld.Diagnostics;
 using UnityEngine;
@@ -9,13 +10,23 @@ namespace FeiTuGameWorld.Combat.Enemies
 {
     /// <summary>
     /// 轻魂类敌人战斗与 AI 集中编排器（继承 BoxSouls.CharacterControl）。
-    /// 通过继承基类并挂接 CanHit 标签，天然复用 BoxSouls 的武器碰撞伤害与目标锁定，
-    /// 同时使用相对父节点的本地巡逻锚点，确保大世界原点漂移时巡逻与追击零错位。
+    /// 支持从 CsvBinaryTable 生成的 EnemyCombatTable.bytes 二进制表读取核心数值，
+    /// 通过继承基类并挂接 CanHit 标签复用 BoxSouls 武器判定与锁定，且巡逻锚点天然免疫原点漂移。
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public sealed class EnemyCombatOrchestrator : CharacterControl
     {
         private const string ModuleName = nameof(EnemyCombatOrchestrator);
+
+        private static EnemyCombatTableRepository sharedTableRepository;
+        private static TextAsset cachedBinaryTableAsset;
+
+        [Header("二进制数值表绑定（优先覆盖默认 Profile）")]
+        [SerializeField]
+        private TextAsset enemyCombatBinaryTableAsset;
+
+        [SerializeField]
+        private int enemyTableId = 1001;
 
         [Header("战斗配置与反馈")]
         [SerializeField]
@@ -34,6 +45,7 @@ namespace FeiTuGameWorld.Combat.Enemies
         private Transform targetPlayerTransform;
         private PlayerControl targetPlayerControl;
         private PlayerCombatResilienceController targetPlayerResilience;
+        private PlayerEconomyAndMechState targetPlayerEconomy;
 
         // 巡逻锚点保存为相对父节点（ChunkRoot）的本地坐标，原点漂移平移区块根物体时自动保持同步。
         private Vector3 patrolAnchorLocalPosition;
@@ -42,9 +54,14 @@ namespace FeiTuGameWorld.Combat.Enemies
         private float deathElapsedSeconds;
         private bool hasDealtDamageInCurrentSwing;
         private float targetSearchCooldownSeconds;
+        private float effectiveDetectionRadiusMeters;
+        private float effectiveAttackWindupSeconds;
 
         public EnemyCombatState CurrentState { get; private set; } = EnemyCombatState.Idle;
         public EnemyCombatProfile CombatProfile => combatProfile;
+        public int EnemyTableId => enemyTableId;
+        public bool IsBossUnit { get; private set; }
+        public int DropHighEntropyAlloy { get; private set; }
         public bool IsDead => CurrentState == EnemyCombatState.Dead;
 
         public event Action<EnemyCombatOrchestrator, int> EnemyDamaged;
@@ -111,11 +128,11 @@ namespace FeiTuGameWorld.Combat.Enemies
                 hasAliveTarget: hasAliveTarget,
                 distanceToTargetMeters: distanceToTarget,
                 reachedPatrolDestination: reachedPatrolDestination,
-                detectionRadiusMeters: combatProfile.DetectionRadiusMeters,
-                loseTargetRadiusMeters: combatProfile.LoseTargetRadiusMeters,
+                detectionRadiusMeters: effectiveDetectionRadiusMeters,
+                loseTargetRadiusMeters: Mathf.Max(effectiveDetectionRadiusMeters + 6f, combatProfile.LoseTargetRadiusMeters),
                 attackRangeMeters: combatProfile.AttackRangeMeters,
                 patrolWaitSeconds: combatProfile.PatrolWaitSeconds,
-                attackWindupSeconds: combatProfile.AttackWindupSeconds,
+                attackWindupSeconds: effectiveAttackWindupSeconds,
                 attackActiveSeconds: combatProfile.AttackActiveSeconds,
                 attackRecoverySeconds: combatProfile.AttackRecoverySeconds,
                 staggerDurationSeconds: combatProfile.StaggerDurationSeconds);
@@ -142,6 +159,26 @@ namespace FeiTuGameWorld.Combat.Enemies
             targetPlayerResilience = playerControl != null
                 ? playerControl.GetComponent<PlayerCombatResilienceController>()
                 : null;
+            targetPlayerEconomy = playerControl != null
+                ? playerControl.GetComponent<PlayerEconomyAndMechState>()
+                : null;
+        }
+
+        /// <summary>
+        /// 供 BossEncounterZone 在玩家选择“重来”或“蛰伏”时重置满血与活跃状态。
+        /// </summary>
+        public void ResetForEncounterRetry()
+        {
+            ApplyProfileToCharacterStats();
+            deathElapsedSeconds = 0f;
+            hasDealtDamageInCurrentSwing = false;
+
+            if (hurtboxCollider != null)
+            {
+                hurtboxCollider.enabled = true;
+            }
+
+            TransitionToState(EnemyCombatState.Idle);
         }
 
         /// <summary>
@@ -187,21 +224,77 @@ namespace FeiTuGameWorld.Combat.Enemies
                 hurtboxCollider.enabled = false;
             }
 
-            WorldStreamingLogger.LogInfo(ModuleName, $"{name} 已被击败。");
+            GrantAlloyRewardIfApplicable();
+            WorldStreamingLogger.LogInfo(ModuleName, $"{name} 已被击败（掉落高熵合金={DropHighEntropyAlloy}）。");
             EnemyDied?.Invoke(this);
         }
 
-        private void ApplyProfileToCharacterStats()
+        private void GrantAlloyRewardIfApplicable()
         {
-            if (combatProfile == null)
+            if (DropHighEntropyAlloy <= 0)
             {
                 return;
             }
 
-            characterStats.maxHp = combatProfile.MaxHealth;
-            characterStats.hp = combatProfile.MaxHealth;
-            characterStats.attack = combatProfile.AttackPower;
-            characterStats.defence = combatProfile.DefencePower;
+            if (targetPlayerEconomy == null)
+            {
+                targetPlayerEconomy = FindObjectOfType<PlayerEconomyAndMechState>();
+            }
+
+            targetPlayerEconomy?.AddHighEntropyAlloy(DropHighEntropyAlloy);
+        }
+
+        private void ApplyProfileToCharacterStats()
+        {
+            if (combatProfile != null)
+            {
+                characterStats.maxHp = combatProfile.MaxHealth;
+                characterStats.hp = combatProfile.MaxHealth;
+                characterStats.attack = combatProfile.AttackPower;
+                characterStats.defence = combatProfile.DefencePower;
+                effectiveDetectionRadiusMeters = combatProfile.DetectionRadiusMeters;
+                effectiveAttackWindupSeconds = combatProfile.AttackWindupSeconds;
+                IsBossUnit = false;
+                DropHighEntropyAlloy = 15;
+            }
+
+            TryApplyBinaryTableRowOverride();
+        }
+
+        private void TryApplyBinaryTableRowOverride()
+        {
+            if (enemyCombatBinaryTableAsset == null || enemyTableId <= 0)
+            {
+                return;
+            }
+
+            try
+            {
+                if (sharedTableRepository == null || cachedBinaryTableAsset != enemyCombatBinaryTableAsset)
+                {
+                    sharedTableRepository = new EnemyCombatTableRepository();
+                    sharedTableRepository.LoadFromTextAsset(enemyCombatBinaryTableAsset);
+                    cachedBinaryTableAsset = enemyCombatBinaryTableAsset;
+                }
+
+                if (sharedTableRepository.TryGetEnemyRow(enemyTableId, out EnemyCombatTableRow tableRow))
+                {
+                    characterStats.maxHp = tableRow.MaxHealth;
+                    characterStats.hp = tableRow.MaxHealth;
+                    characterStats.attack = tableRow.AttackPower;
+                    characterStats.defence = tableRow.DefencePower;
+                    effectiveDetectionRadiusMeters = tableRow.DetectionRadiusMeters;
+                    effectiveAttackWindupSeconds = tableRow.AttackWindupSeconds;
+                    IsBossUnit = tableRow.IsBoss;
+                    DropHighEntropyAlloy = tableRow.DropHighEntropyAlloy;
+                }
+            }
+            catch (Exception exception)
+            {
+                WorldStreamingLogger.LogWarning(
+                    ModuleName,
+                    $"读取 EnemyCombatTable 二进制表失败，自动沿用默认 Profile：{exception.Message}");
+            }
         }
 
         private void TransitionToState(EnemyCombatState nextState)

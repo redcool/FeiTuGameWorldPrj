@@ -1,5 +1,6 @@
 using System.Collections;
 using BoxSouls;
+using FeiTuGameWorld.Combat.Death;
 using FeiTuGameWorld.Combat.Enemies;
 using FeiTuGameWorld.Combat.Player;
 using FeiTuGameWorld.Combat.Shelter;
@@ -15,8 +16,7 @@ using UnityEngine.TestTools;
 namespace FeiTuGameWorld.PlayModeTests
 {
     /// <summary>
-    /// 阶段 2 轻魂类战斗与大世界跨原点漂移重生端到端验收测试。
-    /// 验证：区块加载生成敌人与 03 号掩体 → 玩家击杀敌人（硬直+死亡）→ 玩家跨块触发原点漂移后阵亡 → 精准重生回 03 号掩体并满状态。
+    /// 轻魂类战斗、二进制表掉落高熵合金与跨原点漂移回基地复活端到端验收测试。
     /// </summary>
     public sealed class CombatLoopPlayModeTests
     {
@@ -24,7 +24,7 @@ namespace FeiTuGameWorld.PlayModeTests
         private const float TimeoutSeconds = 15f;
 
         [UnityTest]
-        public IEnumerator CombatLoop_PlayerKillsEnemyAndRespawnsAtShelterAfterFloatingOriginShift()
+        public IEnumerator CombatLoop_PlayerKillsEnemyEarnsAlloyAndReturnsToShelterAfterOriginShift()
         {
             AsyncOperation loadOperation = SceneManager.LoadSceneAsync(PersistentSceneName, LoadSceneMode.Single);
             Assert.IsNotNull(loadOperation);
@@ -34,14 +34,17 @@ namespace FeiTuGameWorld.PlayModeTests
             FloatingOriginOrchestrator floatingOriginOrchestrator = Object.FindObjectOfType<FloatingOriginOrchestrator>();
             PlayerWorldIntegrationOrchestrator integrationOrchestrator = Object.FindObjectOfType<PlayerWorldIntegrationOrchestrator>();
             PlayerRespawnOrchestrator respawnOrchestrator = Object.FindObjectOfType<PlayerRespawnOrchestrator>();
+            DeathDecisionOrchestrator deathDecisionOrchestrator = Object.FindObjectOfType<DeathDecisionOrchestrator>();
             PlayerControl playerControl = Object.FindObjectOfType<PlayerControl>();
             PlayerCombatResilienceController playerResilience = playerControl.GetComponent<PlayerCombatResilienceController>();
+            PlayerEconomyAndMechState economyAndMechState = playerControl.GetComponent<PlayerEconomyAndMechState>();
 
             Assert.IsNotNull(respawnOrchestrator);
+            Assert.IsNotNull(deathDecisionOrchestrator);
             Assert.IsNotNull(playerResilience);
-            respawnOrchestrator.SetRespawnDelaySeconds(0.1f);
+            Assert.IsNotNull(economyAndMechState);
 
-            // 1. 等待初始区块 (0, 0) 加载并自动激活 03 号掩体与出生区敌人。
+            // 1. 等待初始区块 (0, 0) 加载并自动激活 03 号掩体与敌人。
             yield return WaitUntilOrFail(
                 () => streamingOrchestrator.IsChunkLoaded(WorldChunkCoordinate.Zero) &&
                       !integrationOrchestrator.IsWaitingForSpawnChunk &&
@@ -52,27 +55,29 @@ namespace FeiTuGameWorld.PlayModeTests
             yield return null;
             Assert.IsTrue(respawnOrchestrator.HasActiveCheckpoint, "03 号掩体应自动登记为当前重生检查点。");
 
-            // 2. 验证玩家攻击敌人：触发受击硬直，最终击杀并关闭受击盒。
+            // 2. 验证敌人正确从 EnemyCombatTable.bytes 读取属性，击杀后获得对应高熵合金。
             EnemyCombatOrchestrator targetEnemy = Object.FindObjectOfType<EnemyCombatOrchestrator>();
-            Assert.AreEqual(Consts.Tags.CanHit, targetEnemy.tag, "敌人必须具备 CanHit 标签以兼容 BoxSouls 武器判定。");
+            Assert.AreEqual(Consts.Tags.CanHit, targetEnemy.tag);
+            Assert.AreEqual(60, targetEnemy.characterStats.maxHp);
+            Assert.AreEqual(15, targetEnemy.DropHighEntropyAlloy);
 
+            int alloyBeforeKill = economyAndMechState.HighEntropyAlloyBalance;
             CharacterStats highAttackStats = new CharacterStats { attack = 35, impale = 10 };
-            int initialEnemyHealth = targetEnemy.characterStats.hp;
 
             targetEnemy.OnDamage(highAttackStats);
-            Assert.Less(targetEnemy.characterStats.hp, initialEnemyHealth, "敌人受击后生命值应下降。");
-            Assert.AreEqual(EnemyCombatState.Staggered, targetEnemy.CurrentState, "敌人受击未死应进入受击硬直。");
+            Assert.Less(targetEnemy.characterStats.hp, 60);
+            Assert.AreEqual(EnemyCombatState.Staggered, targetEnemy.CurrentState);
 
-            // 再补刀至生命归零。
             while (!targetEnemy.IsDead)
             {
                 targetEnemy.OnDamage(highAttackStats);
             }
 
-            Assert.IsTrue(targetEnemy.IsDead, "敌人生命归零后必须进入 Dead 状态。");
-            Assert.IsFalse(targetEnemy.GetComponent<Collider>().enabled, "死亡后应关闭受击碰撞体避免鞭尸。");
+            Assert.IsTrue(targetEnemy.IsDead);
+            Assert.IsFalse(targetEnemy.GetComponent<Collider>().enabled);
+            Assert.AreEqual(alloyBeforeKill + 15, economyAndMechState.HighEntropyAlloyBalance, "击杀敌人应按二进制表掉落高熵合金。");
 
-            // 3. 驱动玩家跨过 150m 触发至少 1 次原点漂移，再模拟受致命伤阵亡。
+            // 3. 驱动玩家跨过 150m 触发至少 1 次原点漂移，模拟野外徒步受致命伤。
             Rigidbody playerRigidbody = playerControl.GetComponent<Rigidbody>();
             for (int stepIndex = 0; stepIndex < 15; stepIndex++)
             {
@@ -83,24 +88,24 @@ namespace FeiTuGameWorld.PlayModeTests
                 yield return new WaitForFixedUpdate();
             }
 
-            Assert.GreaterOrEqual(floatingOriginOrchestrator.TotalShiftCount, 1, "应已触发至少 1 次原点漂移。");
+            Assert.GreaterOrEqual(floatingOriginOrchestrator.TotalShiftCount, 1);
 
+            economyAndMechState.SetPilotingMech(false);
             CharacterStats lethalEnemyStats = new CharacterStats { attack = 500, impale = 10 };
-            bool appliedDamage = playerResilience.TryApplyEnemyDamage(lethalEnemyStats);
-            Assert.IsTrue(appliedDamage, "非无敌帧状态下敌人致命伤害应生效。");
-            Assert.AreEqual(0, playerControl.characterStats.hp);
+            Assert.IsTrue(playerResilience.TryApplyEnemyDamage(lethalEnemyStats));
+            Assert.IsTrue(deathDecisionOrchestrator.IsAwaitingPlayerDecision);
 
-            // 4. 等待自动重生回 03 号掩体并验证满血与双精度逻辑坐标归位。
-            yield return WaitUntilOrFail(
-                () => respawnOrchestrator.TotalRespawnCount >= 1 && playerResilience.IsAlive,
-                "玩家死亡后未在超时内重生回 03 号掩体。");
+            // 徒步状态禁止选择机甲高熵合金原地复活，选择回基地复活应成功回到 03 号掩体。
+            Assert.IsFalse(deathDecisionOrchestrator.TrySelectOption(DeathResolutionOption.ReviveOnSpotWithAlloy));
+            Assert.IsTrue(deathDecisionOrchestrator.TrySelectOption(DeathResolutionOption.ReturnToBaseRescue));
+            Assert.IsFalse(deathDecisionOrchestrator.IsAwaitingPlayerDecision);
 
             LogicalWorldPosition respawnedLogicalPosition = streamingOrchestrator.GetCurrentLogicalPosition();
             LogicalWorldPosition shelterLogicalPosition = respawnOrchestrator.ActiveCheckpointLogicalPosition;
 
-            Assert.AreEqual(playerControl.characterStats.maxHp, playerControl.characterStats.hp, "重生后生命值应回满。");
-            Assert.AreEqual(shelterLogicalPosition.LogicalX, respawnedLogicalPosition.LogicalX, 2.0, "跨原点漂移重生后 X 逻辑坐标应回到掩体。");
-            Assert.AreEqual(shelterLogicalPosition.LogicalZ, respawnedLogicalPosition.LogicalZ, 2.0, "跨原点漂移重生后 Z 逻辑坐标应回到掩体。");
+            Assert.AreEqual(playerControl.characterStats.maxHp, playerControl.characterStats.hp);
+            Assert.AreEqual(shelterLogicalPosition.LogicalX, respawnedLogicalPosition.LogicalX, 2.0);
+            Assert.AreEqual(shelterLogicalPosition.LogicalZ, respawnedLogicalPosition.LogicalZ, 2.0);
         }
 
         private static IEnumerator WaitUntilOrFail(System.Func<bool> condition, string timeoutMessage)
