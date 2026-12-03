@@ -5,6 +5,7 @@
         "FeiTuGameWorld.Combat",
         "FTGameWorld",
         "BoxSouls2",
+        "PowerUtilities.CsvBinaryTable",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

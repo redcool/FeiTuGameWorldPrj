@@ -16,7 +16,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -2
       chunkZ: -2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, -2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-2, -2)"
     sceneName: WorldChunk_-2_-2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_-2.unity
     sceneReference:
@@ -27,7 +27,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -2
       chunkZ: -1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, -1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-2, -1)"
     sceneName: WorldChunk_-2_-1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_-1.unity
     sceneReference:
@@ -38,7 +38,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -2
       chunkZ: 0
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, 0)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-2, 0)"
     sceneName: WorldChunk_-2_0
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_0.unity
     sceneReference:
@@ -49,7 +49,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -2
       chunkZ: 1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, 1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-2, 1)"
     sceneName: WorldChunk_-2_1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_1.unity
     sceneReference:
@@ -60,7 +60,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -2
       chunkZ: 2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-2, 2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-2, 2)"
     sceneName: WorldChunk_-2_2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-2_2.unity
     sceneReference:
@@ -71,7 +71,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -1
       chunkZ: -2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, -2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-1, -2)"
     sceneName: WorldChunk_-1_-2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_-2.unity
     sceneReference:
@@ -82,7 +82,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -1
       chunkZ: -1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, -1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-1, -1)"
     sceneName: WorldChunk_-1_-1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_-1.unity
     sceneReference:
@@ -93,7 +93,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -1
       chunkZ: 0
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, 0)"
+    regionDisplayName: "\u65E7\u519B\u4E8B\u7981\u533A\u8352\u539F\u5916\u56F4"
     sceneName: WorldChunk_-1_0
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_0.unity
     sceneReference:
@@ -104,7 +104,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -1
       chunkZ: 1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, 1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-1, 1)"
     sceneName: WorldChunk_-1_1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_1.unity
     sceneReference:
@@ -115,7 +115,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: -1
       chunkZ: 2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (-1, 2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (-1, 2)"
     sceneName: WorldChunk_-1_2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_-1_2.unity
     sceneReference:
@@ -126,7 +126,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 0
       chunkZ: -2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, -2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (0, -2)"
     sceneName: WorldChunk_0_-2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_-2.unity
     sceneReference:
@@ -137,7 +137,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 0
       chunkZ: -1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, -1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (0, -1)"
     sceneName: WorldChunk_0_-1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_-1.unity
     sceneReference:
@@ -148,7 +148,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 0
       chunkZ: 0
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, 0)"
+    regionDisplayName: "03 \u53F7\u63A9\u4F53 \xB7 \u540E\u52E4\u5BBF\u820D\u5916\u56F4"
     sceneName: WorldChunk_0_0
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_0.unity
     sceneReference:
@@ -159,7 +159,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 0
       chunkZ: 1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, 1)"
+    regionDisplayName: "\u5E72\u6DB8\u6CB3\u9053\u4E0E\u5F39\u5751\u533A"
     sceneName: WorldChunk_0_1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_1.unity
     sceneReference:
@@ -170,7 +170,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 0
       chunkZ: 2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (0, 2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (0, 2)"
     sceneName: WorldChunk_0_2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_0_2.unity
     sceneReference:
@@ -181,7 +181,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 1
       chunkZ: -2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, -2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (1, -2)"
     sceneName: WorldChunk_1_-2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_-2.unity
     sceneReference:
@@ -192,7 +192,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 1
       chunkZ: -1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, -1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (1, -1)"
     sceneName: WorldChunk_1_-1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_-1.unity
     sceneReference:
@@ -203,7 +203,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 1
       chunkZ: 0
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, 0)"
+    regionDisplayName: "\u5E9F\u589F\u516C\u8DEF \xB7 \u5E9F\u8F66\u9635"
     sceneName: WorldChunk_1_0
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_0.unity
     sceneReference:
@@ -214,7 +214,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 1
       chunkZ: 1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, 1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (1, 1)"
     sceneName: WorldChunk_1_1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_1.unity
     sceneReference:
@@ -225,7 +225,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 1
       chunkZ: 2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (1, 2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (1, 2)"
     sceneName: WorldChunk_1_2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_1_2.unity
     sceneReference:
@@ -236,7 +236,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 2
       chunkZ: -2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, -2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (2, -2)"
     sceneName: WorldChunk_2_-2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_-2.unity
     sceneReference:
@@ -247,7 +247,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 2
       chunkZ: -1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, -1)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (2, -1)"
     sceneName: WorldChunk_2_-1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_-1.unity
     sceneReference:
@@ -258,7 +258,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 2
       chunkZ: 0
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, 0)"
+    regionDisplayName: "\u9752\u5CA9\u9547\u897F\u5165\u53E3\u5E9F\u589F"
     sceneName: WorldChunk_2_0
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_0.unity
     sceneReference:
@@ -269,7 +269,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 2
       chunkZ: 1
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, 1)"
+    regionDisplayName: "\u767D\u6CB3\u65AD\u6865\u524D\u54E8"
     sceneName: WorldChunk_2_1
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_1.unity
     sceneReference:
@@ -280,7 +280,7 @@ MonoBehaviour:
   - coordinate:
       chunkX: 2
       chunkZ: 2
-    regionDisplayName: "\u7070\u76D2\u533A\u5757 (2, 2)"
+    regionDisplayName: "\u7070\u767D\u5E9F\u571F\u8352\u91CE (2, 2)"
     sceneName: WorldChunk_2_2
     sceneAssetPath: Assets/FeiTuGameWorld/Scenes/WorldChunks/WorldChunk_2_2.unity
     sceneReference:

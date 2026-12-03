@@ -17,11 +17,19 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
         private const string ModuleName = nameof(WastelandSliceDresser);
         private const string ExternalArtRoot = "Assets/FeiTuGameWorld/ExternalArt";
 
-        // 角色与控制器路径
+        // 角色、武器与控制器路径
         private const string PlayerVisualPrefabPath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Characters/SM_Chr_Hunter_Male_01.prefab";
         private const string EnemyVisualPrefabPath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Characters/SM_Chr_RiotCop_Male_01.prefab";
+        private const string MacheteWeaponPath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Weapons/Melee/SM_Wep_Melee_Machete_01.prefab";
+        private const string PipeWrenchWeaponPath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Weapons/Melee/SM_Wep_PipeWrench_01.prefab";
         private const string BoxManControllerPath = "Assets/BoxSouls/AnimControl/BoxMan.controller";
         private const string DummyEnemyControllerPath = "Assets/BoxSouls/AnimControl/DummyEnemy.controller";
+
+        // 搜刮物资箱与弹坑点缀资产
+        private const string AmmoCratePath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Item/SM_Item_Ammo_Crate_01.prefab";
+        private const string MilitaryAmmoBoxPath = ExternalArtRoot + "/PolygonMilitary/Prefabs/Props/Military/SM_Prop_AmmoBox_01.prefab";
+        private const string ToolBoxPath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Props/SM_Prop_ToolBox_01.prefab";
+        private const string CraterEnvPath = ExternalArtRoot + "/PolygonMilitary/Prefabs/Environment/SM_Env_Crater_01.prefab";
 
         // 区块 (0, 0)：03 号掩体 & 后勤宿舍外围
         private const string BunkerEntrancePath = ExternalArtRoot + "/PolygonApocalypse/Prefabs/Environment/SM_Env_Bunker_Entrance_01.prefab";
@@ -105,11 +113,8 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             Renderer[] originalRenderers = playerControl.GetComponentsInChildren<Renderer>(includeInactive: true);
             for (int index = 0; index < originalRenderers.Length; index++)
             {
-                // 仅隐藏原始 boxMan 身体渲染，不关闭武器挂点与组件。
-                if (originalRenderers[index].name.IndexOf("Weapon", StringComparison.OrdinalIgnoreCase) < 0)
-                {
-                    originalRenderers[index].enabled = false;
-                }
+                // 隐藏旧 boxMan 全部原始网格（保留其碰撞体与脚本，避免出现穿模或浮空测试剑）。
+                originalRenderers[index].enabled = false;
             }
 
             GameObject visualInstance = (GameObject)PrefabUtility.InstantiatePrefab(visualPrefab, playerControl.transform);
@@ -130,10 +135,165 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             AnimatorStateMirror stateMirror = playerControl.gameObject.AddComponent<AnimatorStateMirror>();
             stateMirror.Configure(sourceAnimator, visualAnimator);
 
+            Transform rightMacheteTransform = InstantiateVisualWeapon(
+                MacheteWeaponPath,
+                "WastelandRightMacheteVisual",
+                visualInstance.transform);
+            Transform leftWrenchTransform = InstantiateVisualWeapon(
+                PipeWrenchWeaponPath,
+                "WastelandLeftWrenchVisual",
+                visualInstance.transform);
+
+            SyntyWeaponVisualBinder weaponBinder = playerControl.gameObject.AddComponent<SyntyWeaponVisualBinder>();
+            weaponBinder.Configure(playerControl, visualAnimator, rightMacheteTransform, leftWrenchTransform);
+
             AttachCrimsonCloakAccent(visualInstance.transform);
 
-            WorldStreamingLogger.LogInfo(ModuleName, "已为 Player1 装配 Synty 求生者外观（含红披风标识）与动画镜像器。");
+            WorldStreamingLogger.LogInfo(ModuleName, "已为 Player1 装配 Synty 求生者外观（含红披风与废土近战武器手骨绑定）。");
             return true;
+        }
+
+        /// <summary>
+        /// 搭建低多边形“钢牙猎犬”机械四足原型视觉，清晰区分人形天启抹杀者并支持受击/前摇变色。
+        /// </summary>
+        public static void CreateSteelFangHoundVisual(
+            GameObject enemyRoot,
+            Material visorMaterial,
+            out Renderer bodyRenderer,
+            out Renderer visorRenderer)
+        {
+            GameObject houndVisualRoot = new GameObject("SteelFangHoundVisual");
+            houndVisualRoot.transform.SetParent(enemyRoot.transform, false);
+            houndVisualRoot.transform.localPosition = Vector3.zero;
+
+            Material chassisMaterial = GetOrCreatePbr1Material(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/SteelFangHoundChassis.mat",
+                new Color(0.18f, 0.20f, 0.23f, 1f),
+                metallic: 0.65f,
+                smoothness: 0.35f);
+            Material jointMaterial = GetOrCreatePbr1Material(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/SteelFangHoundJoint.mat",
+                new Color(0.36f, 0.34f, 0.31f, 1f),
+                metallic: 0.50f,
+                smoothness: 0.25f);
+
+            // 低矮装甲躯干与背脊能量舱
+            GameObject torso = CreateVisualPrimitive(
+                PrimitiveType.Cube,
+                "HoundArmoredTorso",
+                houndVisualRoot.transform,
+                new Vector3(0f, 0.02f, 0f),
+                Vector3.zero,
+                new Vector3(0.44f, 0.34f, 1.04f),
+                chassisMaterial);
+            bodyRenderer = torso.GetComponent<Renderer>();
+
+            CreateVisualPrimitive(
+                PrimitiveType.Cube,
+                "HoundSpinePlate",
+                houndVisualRoot.transform,
+                new Vector3(0f, 0.22f, -0.06f),
+                new Vector3(-6f, 0f, 0f),
+                new Vector3(0.30f, 0.12f, 0.72f),
+                jointMaterial);
+
+            // 前倾机械犬首与发光扫描目镜（攻击前摇时发红光）
+            CreateVisualPrimitive(
+                PrimitiveType.Cube,
+                "HoundMechanicalHead",
+                houndVisualRoot.transform,
+                new Vector3(0f, 0.16f, 0.60f),
+                new Vector3(12f, 0f, 0f),
+                new Vector3(0.34f, 0.26f, 0.42f),
+                chassisMaterial);
+
+            GameObject visorObject = CreateVisualPrimitive(
+                PrimitiveType.Cube,
+                "HoundVisorAndFangs",
+                houndVisualRoot.transform,
+                new Vector3(0f, 0.18f, 0.80f),
+                Vector3.zero,
+                new Vector3(0.32f, 0.10f, 0.10f),
+                visorMaterial);
+            visorRenderer = visorObject.GetComponent<Renderer>();
+
+            // 四条带倾角的机械支撑腿（落底至 localY = -0.55，贴合地面）
+            Vector3[] legPositions =
+            {
+                new Vector3(-0.24f, -0.26f, 0.36f),
+                new Vector3(0.24f, -0.26f, 0.36f),
+                new Vector3(-0.24f, -0.26f, -0.36f),
+                new Vector3(0.24f, -0.26f, -0.36f)
+            };
+            float[] legPitchAngles = { -14f, -14f, 16f, 16f };
+
+            for (int legIndex = 0; legIndex < legPositions.Length; legIndex++)
+            {
+                CreateVisualPrimitive(
+                    PrimitiveType.Cube,
+                    $"HoundMechanicalLeg_{legIndex}",
+                    houndVisualRoot.transform,
+                    legPositions[legIndex],
+                    new Vector3(legPitchAngles[legIndex], 0f, 0f),
+                    new Vector3(0.11f, 0.56f, 0.13f),
+                    jointMaterial);
+            }
+
+            // 尾端雷达天线
+            CreateVisualPrimitive(
+                PrimitiveType.Cube,
+                "HoundTailSensor",
+                houndVisualRoot.transform,
+                new Vector3(0f, 0.22f, -0.60f),
+                new Vector3(-35f, 0f, 0f),
+                new Vector3(0.08f, 0.08f, 0.42f),
+                jointMaterial);
+        }
+
+        /// <summary>
+        /// 为废土搜刮物资节点挂载对应 Synty 弹药箱/工具箱外观；无本地商业资源时回退为干净灰盒补给箱。
+        /// </summary>
+        public static void TryAttachScavengeCrateVisual(Transform scavengeRoot, int lootTableId)
+        {
+            if (scavengeRoot == null)
+            {
+                return;
+            }
+
+            if (HasLocalSyntyAssets)
+            {
+                string crateAssetPath = lootTableId switch
+                {
+                    3002 => MilitaryAmmoBoxPath,
+                    3003 => ToolBoxPath,
+                    _ => AmmoCratePath
+                };
+
+                GameObject cratePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(crateAssetPath);
+                if (cratePrefab != null)
+                {
+                    GameObject crateInstance = (GameObject)PrefabUtility.InstantiatePrefab(cratePrefab, scavengeRoot);
+                    crateInstance.name = "SyntyScavengeCrateVisual";
+                    crateInstance.transform.localPosition = Vector3.zero;
+                    crateInstance.transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
+                    crateInstance.transform.localScale = Vector3.one * 1.45f;
+                    return;
+                }
+            }
+
+            Material fallbackCrateMaterial = GetOrCreatePbr1Material(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ScavengeCrateFallback.mat",
+                new Color(0.76f, 0.54f, 0.20f, 1f),
+                metallic: 0.2f,
+                smoothness: 0.25f);
+            CreateVisualPrimitive(
+                PrimitiveType.Cube,
+                "FallbackScavengeCrate",
+                scavengeRoot,
+                new Vector3(0f, 0.35f, 0f),
+                Vector3.zero,
+                new Vector3(0.9f, 0.7f, 0.65f),
+                fallbackCrateMaterial);
         }
 
         /// <summary>
@@ -230,6 +390,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             SpawnAsset(ConcreteBarricadePath, propsRoot, new Vector3(60f, 0f, 52f), 90f, 1.0f);
             SpawnAsset(RubblePath, propsRoot, new Vector3(30f, 0f, 58f), 15f, 1.3f);
             SpawnAsset(RubblePath, propsRoot, new Vector3(66f, 0f, 60f), 120f, 1.4f);
+            SpawnAsset(CraterEnvPath, propsRoot, new Vector3(54f, 0.02f, 38f), 30f, 0.9f);
         }
 
         private static void DressQingYanTownWestChunk(Transform chunkRoot)
@@ -254,6 +415,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             SpawnAsset(ConcreteBarricadePath, propsRoot, new Vector3(52f, 0f, 60f), 0f, 1.0f);
             SpawnAsset(MetalBarricadePath, propsRoot, new Vector3(22f, 0f, 52f), 90f, 1.0f);
             SpawnAsset(RubblePath, propsRoot, new Vector3(48f, 0f, 36f), 75f, 1.4f);
+            SpawnAsset(CraterEnvPath, propsRoot, new Vector3(62f, 0.02f, 40f), -45f, 0.85f);
         }
 
         private static void DressBaiHeBrokenBridgeChunk(Transform chunkRoot)
@@ -293,35 +455,98 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
         private static Material GetOrCreateCrimsonCloakMaterial()
         {
-            const string cloakMaterialPath = "Assets/FeiTuGameWorld/Data/GreyboxMaterials/RedCloakEmblem.mat";
-            Material existingMaterial = AssetDatabase.LoadAssetAtPath<Material>(cloakMaterialPath);
+            return GetOrCreatePbr1Material(
+                "Assets/FeiTuGameWorld/Data/GreyboxMaterials/RedCloakEmblem.mat",
+                new Color(0.68f, 0.11f, 0.10f, 1f),
+                metallic: 0.02f,
+                smoothness: 0.15f);
+        }
+
+        private static Material GetOrCreatePbr1Material(
+            string materialAssetPath,
+            Color baseColor,
+            float metallic,
+            float smoothness)
+        {
+            Material existingMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialAssetPath);
             if (existingMaterial != null)
             {
                 return existingMaterial;
             }
 
             Shader targetShader = Shader.Find("URP/pbr1") ?? Shader.Find("URP/FastLit") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Material cloakMaterial = new Material(targetShader);
-            Color crimsonColor = new Color(0.68f, 0.11f, 0.10f, 1f);
-            if (cloakMaterial.HasProperty("_Color"))
+            Material createdMaterial = new Material(targetShader);
+            if (createdMaterial.HasProperty("_Color"))
             {
-                cloakMaterial.SetColor("_Color", crimsonColor);
+                createdMaterial.SetColor("_Color", baseColor);
             }
-            if (cloakMaterial.HasProperty("_BaseColor"))
+            if (createdMaterial.HasProperty("_BaseColor"))
             {
-                cloakMaterial.SetColor("_BaseColor", crimsonColor);
+                createdMaterial.SetColor("_BaseColor", baseColor);
             }
-            if (cloakMaterial.HasProperty("_Metallic"))
+            if (createdMaterial.HasProperty("_Metallic"))
             {
-                cloakMaterial.SetFloat("_Metallic", 0.02f);
+                createdMaterial.SetFloat("_Metallic", metallic);
             }
-            if (cloakMaterial.HasProperty("_Smoothness"))
+            if (createdMaterial.HasProperty("_Smoothness"))
             {
-                cloakMaterial.SetFloat("_Smoothness", 0.15f);
+                createdMaterial.SetFloat("_Smoothness", smoothness);
             }
 
-            AssetDatabase.CreateAsset(cloakMaterial, cloakMaterialPath);
-            return cloakMaterial;
+            AssetDatabase.CreateAsset(createdMaterial, materialAssetPath);
+            return createdMaterial;
+        }
+
+        private static Transform InstantiateVisualWeapon(
+            string weaponPrefabPath,
+            string instanceName,
+            Transform parentTransform)
+        {
+            GameObject weaponPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(weaponPrefabPath);
+            if (weaponPrefab == null)
+            {
+                WorldStreamingLogger.LogWarning(ModuleName, $"未找到废土武器预制体，已跳过：{weaponPrefabPath}");
+                return null;
+            }
+
+            GameObject weaponInstance = (GameObject)PrefabUtility.InstantiatePrefab(weaponPrefab, parentTransform);
+            weaponInstance.name = instanceName;
+            weaponInstance.transform.localPosition = Vector3.zero;
+            weaponInstance.transform.localRotation = Quaternion.identity;
+            weaponInstance.transform.localScale = Vector3.one;
+
+            // 视觉武器仅承担外观呈现，禁用/移除碰撞体避免干扰 BoxSouls 原生 WeaponDamageCollider 判定。
+            Collider[] colliders = weaponInstance.GetComponentsInChildren<Collider>(includeInactive: true);
+            for (int index = 0; index < colliders.Length; index++)
+            {
+                colliders[index].enabled = false;
+            }
+
+            return weaponInstance.transform;
+        }
+
+        private static GameObject CreateVisualPrimitive(
+            PrimitiveType primitiveType,
+            string objectName,
+            Transform parentTransform,
+            Vector3 localPosition,
+            Vector3 localEulerAngles,
+            Vector3 localScale,
+            Material material)
+        {
+            GameObject primitiveObject = GameObject.CreatePrimitive(primitiveType);
+            primitiveObject.name = objectName;
+            UnityEngine.Object.DestroyImmediate(primitiveObject.GetComponent<Collider>());
+            primitiveObject.transform.SetParent(parentTransform, false);
+            primitiveObject.transform.localPosition = localPosition;
+            primitiveObject.transform.localRotation = Quaternion.Euler(localEulerAngles);
+            primitiveObject.transform.localScale = localScale;
+            if (material != null)
+            {
+                primitiveObject.GetComponent<Renderer>().sharedMaterial = material;
+            }
+
+            return primitiveObject;
         }
 
         private static void HideGreyboxCenterLandmark(Transform chunkRoot)

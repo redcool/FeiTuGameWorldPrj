@@ -24,6 +24,7 @@
 - 引擎控制 MCP 网关：`H:\ai_works\SimpleMcpServer`（Unity 桥：`H:\ai_works\SimpleMCPBridge_Unity`）
 - 本地已购 Unity 资源库：`F:\Assets`（含 Synty Studios Polygon 系列、科幻设施、Kenney、动捕包等；**商业授权素材严禁推送至公开 GitHub 仓库**）
 - 玩法与 3C/QA 设计参考：`H:\aiworks\openGamePrj\opengame`（其中的 `skills/` 可作手感与测试参考）
+- 跨项目人机同步中枢：`H:\aiworks\openGamePrj\FTCommonTools\Human_AI_Sync_Info`（严格遵守：人类写 `*.txt`，Agent 写 `*.md`）
 
 ---
 

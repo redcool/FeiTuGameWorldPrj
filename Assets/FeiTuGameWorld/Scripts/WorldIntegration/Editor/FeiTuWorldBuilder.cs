@@ -5,6 +5,7 @@ using Cinemachine;
 using FeiTuGameWorld.Combat.Data;
 using FeiTuGameWorld.Combat.Death;
 using FeiTuGameWorld.Combat.Enemies;
+using FeiTuGameWorld.Combat.Exploration;
 using FeiTuGameWorld.Combat.Player;
 using FeiTuGameWorld.Combat.Shelter;
 using FTGameWorld.Coordinates;
@@ -32,9 +33,11 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
         private const string OutputRootFolder = "Assets/FeiTuGameWorld";
         private const string PersistentScenePath = "Assets/FeiTuGameWorld/Scenes/PersistentWorld.unity";
         private const string EnemyProfileAssetPath = "Assets/FeiTuGameWorld/Data/ApocalypseHunterProfile.asset";
+        private const string SteelFangHoundProfileAssetPath = "Assets/FeiTuGameWorld/Data/SteelFangHoundProfile.asset";
         private const string CsvTableSourceFolder = "Assets/FeiTuGameWorld/DataTables/Csv";
         private const string BinaryTableOutputFolder = "Assets/FeiTuGameWorld/DataTables/Binary";
         private const string EnemyBinaryTableAssetPath = "Assets/FeiTuGameWorld/DataTables/Binary/EnemyCombatTable.bytes";
+        private const string ScavengeBinaryTableAssetPath = "Assets/FeiTuGameWorld/DataTables/Binary/ScavengeLootTable.bytes";
         private const string PlayerPrefabPath = "Assets/BoxSouls/Prefabs/Characters/Player1.prefab";
         private const string StatsPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/StatsPanel.prefab";
         private const string WeaponPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/WeaponPanel.prefab";
@@ -66,9 +69,10 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
         private static void BuildFiveByFiveWorldInternal()
         {
-            // 先编译全部策划 CSV 数值表为二进制 .bytes，确保运行期敌人直接读取最新平衡数值。
+            // 先编译全部策划 CSV 数值表为二进制 .bytes，确保运行期敌人与搜刮物资直接读取最新平衡数值。
             CsvBinaryTableConverterWindow.ConvertDirectoryBatch(CsvTableSourceFolder, BinaryTableOutputFolder);
             TextAsset enemyBinaryTableAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(EnemyBinaryTableAssetPath);
+            TextAsset scavengeBinaryTableAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(ScavengeBinaryTableAssetPath);
 
             WorldChunkGeneratorWindow.GenerateGreyboxChunksBatch(
                 targetOutputRootFolder: OutputRootFolder,
@@ -81,16 +85,51 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 out WorldStreamingSettings streamingSettings,
                 out WorldChunkCatalog chunkCatalog);
 
+            UpdateChunkCatalogRegionNames(chunkCatalog);
+
             EnemyCombatProfile hunterProfile = EnsureDefaultEnemyProfileAsset();
+            EnemyCombatProfile houndProfile = EnsureSteelFangHoundProfileAsset();
             UpgradeGreyboxGroundMaterialsToFastLitWastelandPalette();
-            PopulateCombatEncountersAndShelter(chunkCatalog, hunterProfile, enemyBinaryTableAsset);
+            PopulateCombatEncountersAndShelter(
+                chunkCatalog,
+                hunterProfile,
+                houndProfile,
+                enemyBinaryTableAsset,
+                scavengeBinaryTableAsset);
             BuildPersistentWorldScene(streamingSettings, chunkCatalog);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             WorldStreamingLogger.LogInfo(
                 ModuleName,
-                "5x5（500m x 500m）灰盒大世界、03 号掩体、天启初级抹杀者与 PersistentWorld.unity 构建完成。");
+                "5x5（500m x 500m）大世界、03 号掩体、天启初级抹杀者、钢牙猎犬、搜刮物资箱与 PersistentWorld.unity 构建完成。");
+        }
+
+        private static void UpdateChunkCatalogRegionNames(WorldChunkCatalog chunkCatalog)
+        {
+            if (chunkCatalog == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<WorldChunkEntry> entries = chunkCatalog.Entries;
+            for (int index = 0; index < entries.Count; index++)
+            {
+                WorldChunkEntry entry = entries[index];
+                if (entry == null)
+                {
+                    continue;
+                }
+
+                string narrativeRegionTitle = WastelandRegionNameResolver.ResolveRegionTitle(entry.Coordinate);
+                chunkCatalog.UpsertEntry(
+                    entry.Coordinate,
+                    narrativeRegionTitle,
+                    entry.SceneName,
+                    entry.SceneAssetPath);
+            }
+
+            EditorUtility.SetDirty(chunkCatalog);
         }
 
         private static EnemyCombatProfile EnsureDefaultEnemyProfileAsset()
@@ -106,10 +145,40 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             return createdProfile;
         }
 
+        private static EnemyCombatProfile EnsureSteelFangHoundProfileAsset()
+        {
+            EnemyCombatProfile profile = AssetDatabase.LoadAssetAtPath<EnemyCombatProfile>(SteelFangHoundProfileAssetPath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<EnemyCombatProfile>();
+                AssetDatabase.CreateAsset(profile, SteelFangHoundProfileAssetPath);
+            }
+
+            // 钢牙猎犬：高机动快速突袭型机械四足敌人，与人形天启抹杀者形成差异化节奏。
+            SerializedObject serializedProfile = new SerializedObject(profile);
+            SetSerializedString(serializedProfile, "enemyDisplayName", "钢牙猎犬");
+            SetSerializedInt(serializedProfile, "maxHealth", 45);
+            SetSerializedInt(serializedProfile, "attackPower", 14);
+            SetSerializedInt(serializedProfile, "defencePower", 1);
+            SetSerializedFloat(serializedProfile, "detectionRadiusMeters", 16f);
+            SetSerializedFloat(serializedProfile, "loseTargetRadiusMeters", 24f);
+            SetSerializedFloat(serializedProfile, "attackRangeMeters", 2.0f);
+            SetSerializedFloat(serializedProfile, "attackHitRadiusMeters", 2.4f);
+            SetSerializedFloat(serializedProfile, "patrolSpeedMetersPerSecond", 3.2f);
+            SetSerializedFloat(serializedProfile, "chaseSpeedMetersPerSecond", 5.6f);
+            SetSerializedFloat(serializedProfile, "attackWindupSeconds", 0.50f);
+            SetSerializedFloat(serializedProfile, "attackRecoverySeconds", 0.65f);
+            serializedProfile.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
         private static void PopulateCombatEncountersAndShelter(
             WorldChunkCatalog chunkCatalog,
             EnemyCombatProfile hunterProfile,
-            TextAsset enemyBinaryTableAsset)
+            EnemyCombatProfile houndProfile,
+            TextAsset enemyBinaryTableAsset,
+            TextAsset scavengeBinaryTableAsset)
         {
             Material shelterMaterial = GetOrCreateUrpMaterial(
                 "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ShelterWarmBeacon.mat",
@@ -121,7 +190,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 "Assets/FeiTuGameWorld/Data/GreyboxMaterials/ApocalypseHunterVisor.mat",
                 new Color(0.16f, 0.66f, 1.0f, 1f));
 
-            // 区块 (0, 0)：03 号掩体安全点 & 后勤宿舍外围 + 1 个天启初级抹杀者（出生点东侧 14m）。
+            // 区块 (0, 0)：03 号掩体安全点 & 后勤宿舍外围 + 应急补给箱（3001）+ 1 个天启初级抹杀者。
             DecorateChunkScene(
                 chunkCatalog,
                 new WorldChunkCoordinate(0, 0),
@@ -129,6 +198,13 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 {
                     WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(0, 0), chunkRoot);
                     CreateShelterCheckpointObject(chunkRoot, new Vector3(50f, 0f, 58f), shelterMaterial);
+                    CreateScavengeLootNode(
+                        chunkRoot,
+                        "ScavengeNode_0_0_EmergencyCache",
+                        new Vector3(45f, 0f, 56f),
+                        scavengeBinaryTableAsset,
+                        lootTableId: 3001,
+                        shelterMaterial);
                     CreateApocalypseHunterEnemy(
                         chunkRoot,
                         "ApocalypseHunter_0_0",
@@ -141,13 +217,20 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                         enemyVisorMaterial);
                 });
 
-            // 区块 (1, 0)：废墟公路 & 废车阵 + 2 名天启巡逻单位。
+            // 区块 (1, 0)：废墟公路 & 废车阵 + 2 名天启巡逻单位 + 1 只高速钢牙猎犬（1002）+ 军用弹药箱（3002）。
             DecorateChunkScene(
                 chunkCatalog,
                 new WorldChunkCoordinate(1, 0),
                 chunkRoot =>
                 {
                     WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(1, 0), chunkRoot);
+                    CreateScavengeLootNode(
+                        chunkRoot,
+                        "ScavengeNode_1_0_HighwayAmmoBox",
+                        new Vector3(48f, 0f, 46f),
+                        scavengeBinaryTableAsset,
+                        lootTableId: 3002,
+                        shelterMaterial);
                     CreateApocalypseHunterEnemy(
                         chunkRoot,
                         "ApocalypseHunter_1_0_West",
@@ -157,6 +240,14 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                         enemyTableId: 1001,
                         visualScale: 1.0f,
                         enemyBodyMaterial,
+                        enemyVisorMaterial);
+                    CreateSteelFangHoundEnemy(
+                        chunkRoot,
+                        "SteelFangHound_1_0",
+                        new Vector3(60f, 0.55f, 42f),
+                        houndProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 1002,
                         enemyVisorMaterial);
                     CreateApocalypseHunterEnemy(
                         chunkRoot,
@@ -170,13 +261,28 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                         enemyVisorMaterial);
                 });
 
-            // 区块 (2, 0)：青岩镇西入口街区废墟。
+            // 区块 (2, 0)：青岩镇西入口街区废墟 + 钢牙猎犬（1002）+ 五金店工具箱（3003）。
             DecorateChunkScene(
                 chunkCatalog,
                 new WorldChunkCoordinate(2, 0),
                 chunkRoot =>
                 {
                     WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(2, 0), chunkRoot);
+                    CreateScavengeLootNode(
+                        chunkRoot,
+                        "ScavengeNode_2_0_HardwareToolbox",
+                        new Vector3(30f, 0f, 62f),
+                        scavengeBinaryTableAsset,
+                        lootTableId: 3003,
+                        shelterMaterial);
+                    CreateSteelFangHoundEnemy(
+                        chunkRoot,
+                        "SteelFangHound_2_0",
+                        new Vector3(40f, 0.55f, 58f),
+                        houndProfile,
+                        enemyBinaryTableAsset,
+                        enemyTableId: 1002,
+                        enemyVisorMaterial);
                     CreateApocalypseHunterEnemy(
                         chunkRoot,
                         "ApocalypseHunter_2_0",
@@ -217,13 +323,20 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                     });
             }
 
-            // 区块 (2, 1)：白河断桥前哨 Boss 挑战区（白河断桥重型巡逻机，表 ID=2001）。
+            // 区块 (2, 1)：白河断桥前哨 Boss 挑战区（白河断桥重型巡逻机，表 ID=2001）+ 战前补给箱（3004）。
             DecorateChunkScene(
                 chunkCatalog,
                 new WorldChunkCoordinate(2, 1),
                 chunkRoot =>
                 {
                     WastelandSliceDresser.DressChunkIfApplicable(new WorldChunkCoordinate(2, 1), chunkRoot);
+                    CreateScavengeLootNode(
+                        chunkRoot,
+                        "ScavengeNode_2_1_OutpostSupply",
+                        new Vector3(42f, 0f, 42f),
+                        scavengeBinaryTableAsset,
+                        lootTableId: 3004,
+                        shelterMaterial);
 
                     GameObject bossZoneObject = new GameObject("BaiHeBridge_BossEncounterZone");
                     bossZoneObject.transform.SetParent(chunkRoot, false);
@@ -363,6 +476,75 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             return enemyOrchestrator;
         }
 
+        private static EnemyCombatOrchestrator CreateSteelFangHoundEnemy(
+            Transform parentTransform,
+            string enemyObjectName,
+            Vector3 localPosition,
+            EnemyCombatProfile houndProfile,
+            TextAsset enemyBinaryTableAsset,
+            int enemyTableId,
+            Material visorMaterial)
+        {
+            GameObject enemyObject = new GameObject(enemyObjectName);
+            enemyObject.transform.SetParent(parentTransform, false);
+            enemyObject.transform.localPosition = localPosition;
+            enemyObject.tag = Consts.Tags.CanHit;
+
+            CapsuleCollider hurtbox = enemyObject.AddComponent<CapsuleCollider>();
+            hurtbox.direction = 2; // 沿 Z 轴横向贴合四足躯干
+            hurtbox.height = 1.45f;
+            hurtbox.radius = 0.45f;
+            hurtbox.center = new Vector3(0f, 0.05f, 0.05f);
+
+            WastelandSliceDresser.CreateSteelFangHoundVisual(
+                enemyObject,
+                visorMaterial,
+                out Renderer bodyRenderer,
+                out Renderer visorRenderer);
+
+            EnemyVisualTelegraphFeedback visualFeedback = enemyObject.AddComponent<EnemyVisualTelegraphFeedback>();
+            BindSerializedReference(visualFeedback, "bodyRenderer", bodyRenderer);
+            BindSerializedReference(visualFeedback, "visorOrWeaponRenderer", visorRenderer);
+
+            EnemyCombatOrchestrator enemyOrchestrator = enemyObject.AddComponent<EnemyCombatOrchestrator>();
+            BindSerializedReference(enemyOrchestrator, "enemyCombatBinaryTableAsset", enemyBinaryTableAsset);
+            BindSerializedInt(enemyOrchestrator, "enemyTableId", enemyTableId);
+            BindSerializedReference(enemyOrchestrator, "combatProfile", houndProfile);
+            BindSerializedReference(enemyOrchestrator, "visualFeedback", visualFeedback);
+            BindSerializedReference(enemyOrchestrator, "hurtboxCollider", hurtbox);
+            return enemyOrchestrator;
+        }
+
+        private static void CreateScavengeLootNode(
+            Transform parentTransform,
+            string nodeName,
+            Vector3 localPosition,
+            TextAsset scavengeBinaryTableAsset,
+            int lootTableId,
+            Material beaconMaterial)
+        {
+            GameObject nodeObject = new GameObject(nodeName);
+            nodeObject.transform.SetParent(parentTransform, false);
+            nodeObject.transform.localPosition = localPosition;
+
+            WastelandSliceDresser.TryAttachScavengeCrateVisual(nodeObject.transform, lootTableId);
+
+            // 未搜刮时箱体上方悬浮暖金色微光菱形信标，搜刮后自动熄灭。
+            GameObject beaconObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            beaconObject.name = "ScavengeAvailableBeacon";
+            UnityEngine.Object.DestroyImmediate(beaconObject.GetComponent<Collider>());
+            beaconObject.transform.SetParent(nodeObject.transform, false);
+            beaconObject.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+            beaconObject.transform.localRotation = Quaternion.Euler(45f, 45f, 0f);
+            beaconObject.transform.localScale = Vector3.one * 0.24f;
+            beaconObject.GetComponent<Renderer>().sharedMaterial = beaconMaterial;
+
+            WastelandScavengeNode scavengeNode = nodeObject.AddComponent<WastelandScavengeNode>();
+            BindSerializedReference(scavengeNode, "scavengeBinaryTableAsset", scavengeBinaryTableAsset);
+            BindSerializedInt(scavengeNode, "lootTableId", lootTableId);
+            BindSerializedReference(scavengeNode, "availableBeaconVisual", beaconObject);
+        }
+
         private static void BuildPersistentWorldScene(
             WorldStreamingSettings streamingSettings,
             WorldChunkCatalog chunkCatalog)
@@ -410,6 +592,8 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 orchestratorRoot.AddComponent<DeathDecisionOrchestrator>();
             DeathDecisionOverlayUi deathDecisionOverlayUi =
                 orchestratorRoot.AddComponent<DeathDecisionOverlayUi>();
+            WastelandExplorationHudOverlay explorationHudOverlay =
+                orchestratorRoot.AddComponent<WastelandExplorationHudOverlay>();
 
             // 3. 实例化 BoxSouls Player1 预制体并挂接原点漂移、受击保护与高熵合金/机甲状态组件。
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
@@ -503,6 +687,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             BindSerializedReference(deathDecisionOrchestrator, "playerRespawnOrchestrator", respawnOrchestrator);
             BindSerializedReference(deathDecisionOverlayUi, "deathDecisionOrchestrator", deathDecisionOrchestrator);
             BindSerializedReference(deathDecisionOverlayUi, "playerEconomyAndMechState", economyAndMechState);
+            BindSerializedReference(explorationHudOverlay, "worldStreamingOrchestrator", worldStreamingOrchestrator);
 
             EditorSceneManager.SaveScene(persistentScene, PersistentScenePath);
             SetSceneAsPrimaryInBuildSettings(PersistentScenePath);
@@ -669,6 +854,33 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             {
                 property.intValue = intValue;
                 serializedObject.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SetSerializedString(SerializedObject serializedObject, string fieldName, string value)
+        {
+            SerializedProperty property = serializedObject.FindProperty(fieldName);
+            if (property != null)
+            {
+                property.stringValue = value;
+            }
+        }
+
+        private static void SetSerializedInt(SerializedObject serializedObject, string fieldName, int value)
+        {
+            SerializedProperty property = serializedObject.FindProperty(fieldName);
+            if (property != null)
+            {
+                property.intValue = value;
+            }
+        }
+
+        private static void SetSerializedFloat(SerializedObject serializedObject, string fieldName, float value)
+        {
+            SerializedProperty property = serializedObject.FindProperty(fieldName);
+            if (property != null)
+            {
+                property.floatValue = value;
             }
         }
     }

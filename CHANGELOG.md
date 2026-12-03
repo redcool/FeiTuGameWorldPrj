@@ -6,6 +6,15 @@
 - `z`：大功能版本（版本承诺的功能清单全部完成并验证后才升级）
 - `w`：小版本（修正、细项新增与日常迭代）
 
+## [0.0.5.0] - 2026-12-03
+### 里程碑完成（阶段 4：真实废土武器手骨绑定 + 搜刮物资系统 + 钢牙猎犬原型 + 探索与 Boss HUD）
+- 新增 `SyntyWeaponVisualBinder`，运行期自动隐藏旧 `boxMan` 浮空红/绿测试双剑网格（完整保留 `BoxSouls` 原生 `WeaponDamageCollider` 判定），并将真实 Synty 废土砍刀（`SM_Wep_Melee_Machete_01`）与管钳（`SM_Wep_PipeWrench_01`）绑定至主角手骨，且支持切换武器防复现。
+- 新增 Excel 友好搜刮数值表 `ScavengeLootTable.csv` → `ScavengeLootTable.bytes`、`ScavengeLootTableRepository` 与 `WastelandScavengeNode`（支持靠近按 `E` 搜刮、高熵合金发放、防重复刷取与暖金菱形信标熄灭），在 4 个实景切片区块布放 4 处 Synty 补给箱/弹药箱/工具箱（ID `3001..3004`，奖励 25/35/45/60 高熵合金）。
+- 新增第二种敌方单位原型 **钢牙猎犬（Steel-Fang Mechanical Hound，二进制表 ID=1002，生命 45 / 攻击 14 / 掉落 10 高熵合金）**，配独立高速配置资产 `SteelFangHoundProfile.asset`（追击速度 5.6 m/s）与低多边形机械四足视觉（`URP/pbr1`），布放于废墟公路 `(1,0)` 与青岩镇 `(2,0)`。
+- 新增 `WastelandRegionNameResolver` 与 `WastelandExplorationHudOverlay`，实现跨区块叙事地名横幅淡入提示与白河断桥 Boss 战底部专属血条，并同步写入 `WorldChunkCatalog` 区域展示名。
+- 接入跨项目人机同步中枢 `H:\aiworks\openGamePrj\FTCommonTools\Human_AI_Sync_Info\Agent同步状态-废土中的正义.md` 与 `AGENTS.md` 规范。
+- 全量实机验收通过：**EditMode 22/22 + GPU PlayMode 5/5 全绿**，4 张 1280×720 实景截图目视确认无旧测试剑、真武器在手、搜刮箱与钢牙猎犬可见、零粉红材质。
+
 ## [0.0.4.0] - 2026-12-02
 ### 里程碑完成（阶段 3：Synty Polygon 废土 4 区块实景切片 + `PowerXXX` Shader 升级 + GPU 实机视觉验收）
 - 新增 `SyntyAssetImportAndShaderUpgrader`，完成本地 Synty Apocalypse / Military / Apocalypse HUD 三个商业包导入、隔离归档至 `ExternalArt/`（`.gitignore` 严格保护）并批量升级 166 个材质至 **`URP/FastLit`**（场景/废土地表）与 **`URP/pbr1`**（角色）。
