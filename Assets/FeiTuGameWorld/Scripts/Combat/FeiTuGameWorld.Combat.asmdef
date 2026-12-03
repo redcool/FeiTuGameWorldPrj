@@ -5,7 +5,9 @@
         "FTGameWorld",
         "BoxSouls2",
         "PowerUtilities.CsvBinaryTable",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

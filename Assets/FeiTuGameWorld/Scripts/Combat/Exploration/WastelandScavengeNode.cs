@@ -1,6 +1,7 @@
 using System;
 using BoxSouls;
 using FeiTuGameWorld.Combat.Player;
+using FeiTuGameWorld.Combat.Ui;
 using FTGameWorld.Diagnostics;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM && FEITU_COMBAT_INPUT_SYSTEM
@@ -45,6 +46,9 @@ namespace FeiTuGameWorld.Combat.Exploration
         public string FlavorNote { get; private set; } = string.Empty;
         public bool IsLooted { get; private set; }
 
+        public static WastelandScavengeNode ActivePromptNode { get; private set; }
+        public static event Action<WastelandScavengeNode, int> AnyNodeScavenged;
+
         public event Action<WastelandScavengeNode, int> NodeScavenged;
 
         private void Awake()
@@ -52,11 +56,24 @@ namespace FeiTuGameWorld.Combat.Exploration
             LoadLootMetadataFromBinaryTable();
         }
 
+        private void OnDisable()
+        {
+            if (ActivePromptNode == this)
+            {
+                ActivePromptNode = null;
+            }
+        }
+
         private void Update()
         {
             if (IsLooted)
             {
                 isPlayerInRange = false;
+                if (ActivePromptNode == this)
+                {
+                    ActivePromptNode = null;
+                }
+
                 return;
             }
 
@@ -74,6 +91,14 @@ namespace FeiTuGameWorld.Combat.Exploration
                 new Vector3(cachedPlayerControl.transform.position.x, 0f, cachedPlayerControl.transform.position.z));
 
             isPlayerInRange = horizontalDistance <= interactionRadiusMeters;
+            if (isPlayerInRange)
+            {
+                ActivePromptNode = this;
+            }
+            else if (ActivePromptNode == this)
+            {
+                ActivePromptNode = null;
+            }
 
             if (isPlayerInRange && WasInteractKeyPressed())
             {
@@ -83,7 +108,7 @@ namespace FeiTuGameWorld.Combat.Exploration
 
         private void OnGUI()
         {
-            if (IsLooted || !isPlayerInRange)
+            if (ApocalypseHudViewOrchestrator.HasActiveInstance || IsLooted || !isPlayerInRange)
             {
                 return;
             }
@@ -102,6 +127,10 @@ namespace FeiTuGameWorld.Combat.Exploration
             ResolvePlayerReferences();
             IsLooted = true;
             isPlayerInRange = false;
+            if (ActivePromptNode == this)
+            {
+                ActivePromptNode = null;
+            }
 
             if (availableBeaconVisual != null)
             {
@@ -114,6 +143,7 @@ namespace FeiTuGameWorld.Combat.Exploration
                 $"已搜刮「{LootDisplayName}」，获得高熵合金 +{HighEntropyAlloyReward}（{FlavorNote}）。");
 
             NodeScavenged?.Invoke(this, HighEntropyAlloyReward);
+            AnyNodeScavenged?.Invoke(this, HighEntropyAlloyReward);
             return true;
         }
 

@@ -1,3 +1,4 @@
+using System;
 using BoxSouls;
 using FeiTuGameWorld.Combat.Enemies;
 using FTGameWorld.Coordinates;
@@ -38,6 +39,8 @@ namespace FeiTuGameWorld.Combat.Death
         public bool IsEncounterActive { get; private set; }
         public EnemyCombatOrchestrator BossEnemy => bossEnemy;
 
+        public static event Action<BossEncounterZone> AnyBossEncounterStarted;
+
         private void Awake()
         {
             if (bossEnemy != null)
@@ -72,6 +75,7 @@ namespace FeiTuGameWorld.Combat.Death
             {
                 IsEncounterActive = true;
                 WorldStreamingLogger.LogInfo(ModuleName, $"进入 Boss 挑战区：{bossEncounterDisplayName}");
+                AnyBossEncounterStarted?.Invoke(this);
             }
             else if (IsEncounterActive && horizontalDistance > encounterRadiusMeters + 6f)
             {

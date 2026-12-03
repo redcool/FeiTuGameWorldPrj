@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using BoxSouls;
 using Cinemachine;
+using FeiTuGameWorld.Combat.Audio;
 using FeiTuGameWorld.Combat.Data;
 using FeiTuGameWorld.Combat.Death;
 using FeiTuGameWorld.Combat.Enemies;
 using FeiTuGameWorld.Combat.Exploration;
+using FeiTuGameWorld.Combat.Feedback;
 using FeiTuGameWorld.Combat.Player;
 using FeiTuGameWorld.Combat.Shelter;
+using FeiTuGameWorld.Combat.Ui;
 using FTGameWorld.Coordinates;
 using FTGameWorld.Data;
 using FTGameWorld.Diagnostics;
@@ -39,8 +42,7 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
         private const string EnemyBinaryTableAssetPath = "Assets/FeiTuGameWorld/DataTables/Binary/EnemyCombatTable.bytes";
         private const string ScavengeBinaryTableAssetPath = "Assets/FeiTuGameWorld/DataTables/Binary/ScavengeLootTable.bytes";
         private const string PlayerPrefabPath = "Assets/BoxSouls/Prefabs/Characters/Player1.prefab";
-        private const string StatsPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/StatsPanel.prefab";
-        private const string WeaponPanelPrefabPath = "Assets/BoxSouls/Prefabs/UI/WeaponPanel.prefab";
+        private const string PowerVfxHitSparkMaterialPath = "Assets/FeiTuGameWorld/Data/VfxMaterials/PowerVfxHitSpark.mat";
         private const string McpBridgePrefabPath = "Packages/com.simplemcpbridge/Prefabs/MCPBridge.prefab";
         private const string ModuleName = nameof(FeiTuWorldBuilder);
 
@@ -594,6 +596,10 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
                 orchestratorRoot.AddComponent<DeathDecisionOverlayUi>();
             WastelandExplorationHudOverlay explorationHudOverlay =
                 orchestratorRoot.AddComponent<WastelandExplorationHudOverlay>();
+            WastelandCombatAudioOrchestrator combatAudioOrchestrator =
+                orchestratorRoot.AddComponent<WastelandCombatAudioOrchestrator>();
+            CombatHitFeedbackOrchestrator combatHitFeedbackOrchestrator =
+                orchestratorRoot.AddComponent<CombatHitFeedbackOrchestrator>();
 
             // 3. 实例化 BoxSouls Player1 预制体并挂接原点漂移、受击保护与高熵合金/机甲状态组件。
             GameObject playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
@@ -645,9 +651,16 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
 
             CinemachineFloatingOriginAdapter cameraOriginAdapter =
                 virtualCameraObject.AddComponent<CinemachineFloatingOriginAdapter>();
+            CinemachineCameraMicroShakeExtension cameraMicroShakeExtension =
+                virtualCameraObject.AddComponent<CinemachineCameraMicroShakeExtension>();
 
-            // 5. 装配 HUD Canvas（StatsPanel + WeaponPanel）并绑定到 PlayerUIControl，避免空引用异常。
-            WirePlayerHudCanvas(playerControl);
+            // 5. 装配 Apocalypse HUD UGUI 换肤主界面（兼容 BoxSouls PlayerUIControl，无本地商业素材时自动安全回退）。
+            ApocalypseHudSkinBuilder.BuildAndWireApocalypseHudCanvas(
+                playerControl,
+                combatResilience,
+                economyAndMechState,
+                deathDecisionOrchestrator,
+                worldStreamingOrchestrator);
 
             // 5.5 如本机已安装 SimpleMCPBridge，自动挂载 MCPBridge 预制体便于 PlayMode 一键连桥试玩。
             GameObject mcpBridgePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(McpBridgePrefabPath);
@@ -688,6 +701,16 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             BindSerializedReference(deathDecisionOverlayUi, "deathDecisionOrchestrator", deathDecisionOrchestrator);
             BindSerializedReference(deathDecisionOverlayUi, "playerEconomyAndMechState", economyAndMechState);
             BindSerializedReference(explorationHudOverlay, "worldStreamingOrchestrator", worldStreamingOrchestrator);
+
+            BindSerializedReference(combatAudioOrchestrator, "playerControl", playerControl);
+            BindSerializedReference(combatAudioOrchestrator, "playerCombatResilience", combatResilience);
+            BindSerializedReference(combatAudioOrchestrator, "playerRespawnOrchestrator", respawnOrchestrator);
+
+            Material powerVfxSparkMaterial = GetOrCreatePowerVfxHitSparkMaterial();
+            BindSerializedReference(combatHitFeedbackOrchestrator, "playerControl", playerControl);
+            BindSerializedReference(combatHitFeedbackOrchestrator, "playerCombatResilience", combatResilience);
+            BindSerializedReference(combatHitFeedbackOrchestrator, "cameraMicroShakeExtension", cameraMicroShakeExtension);
+            BindSerializedReference(combatHitFeedbackOrchestrator, "hitSparkMaterial", powerVfxSparkMaterial);
 
             EditorSceneManager.SaveScene(persistentScene, PersistentScenePath);
             SetSceneAsPrimaryInBuildSettings(PersistentScenePath);
@@ -763,51 +786,73 @@ namespace FeiTuGameWorld.WorldIntegration.Editor
             return createdMaterial;
         }
 
-        private static void WirePlayerHudCanvas(PlayerControl playerControl)
+        private static Material GetOrCreatePowerVfxHitSparkMaterial()
         {
-            GameObject canvasObject = new GameObject("PlayerHUDCanvas");
-            Canvas canvas = canvasObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasObject.AddComponent<CanvasScaler>();
-            canvasObject.AddComponent<GraphicRaycaster>();
-
-            GameObject statsPanelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StatsPanelPrefabPath);
-            if (statsPanelPrefab != null)
+            const string vfxFolder = "Assets/FeiTuGameWorld/Data/VfxMaterials";
+            if (!AssetDatabase.IsValidFolder(vfxFolder))
             {
-                GameObject statsPanelInstance = (GameObject)PrefabUtility.InstantiatePrefab(statsPanelPrefab, canvasObject.transform);
-                Slider[] sliders = statsPanelInstance.GetComponentsInChildren<Slider>(includeInactive: true);
-                for (int index = 0; index < sliders.Length; index++)
-                {
-                    if (sliders[index].name == "HPSlider")
-                    {
-                        playerControl.playerUIControl.hpBarSlider = sliders[index];
-                    }
-                    else if (sliders[index].name == "EnergySlider")
-                    {
-                        playerControl.playerUIControl.energyBarSlider = sliders[index];
-                    }
-                }
+                AssetDatabase.CreateFolder("Assets/FeiTuGameWorld/Data", "VfxMaterials");
             }
 
-            GameObject weaponPanelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(WeaponPanelPrefabPath);
-            if (weaponPanelPrefab != null)
+            Shader targetShader = Shader.Find("FX/PowerVFX") ??
+                                  Shader.Find("Universal Render Pipeline/Particles/Unlit") ??
+                                  Shader.Find("Particles/Standard Unlit");
+
+            Material sparkMaterial = AssetDatabase.LoadAssetAtPath<Material>(PowerVfxHitSparkMaterialPath);
+            if (sparkMaterial == null)
             {
-                GameObject weaponPanelInstance = (GameObject)PrefabUtility.InstantiatePrefab(weaponPanelPrefab, canvasObject.transform);
-                Image[] images = weaponPanelInstance.GetComponentsInChildren<Image>(includeInactive: true);
-                for (int index = 0; index < images.Length; index++)
-                {
-                    if (images[index].name == "Left")
-                    {
-                        playerControl.playerUIControl.leftWeapon = images[index];
-                    }
-                    else if (images[index].name == "Right")
-                    {
-                        playerControl.playerUIControl.rightWeapon = images[index];
-                    }
-                }
+                sparkMaterial = new Material(targetShader);
+                AssetDatabase.CreateAsset(sparkMaterial, PowerVfxHitSparkMaterialPath);
+            }
+            else if (targetShader != null && sparkMaterial.shader != targetShader)
+            {
+                sparkMaterial.shader = targetShader;
             }
 
-            EditorUtility.SetDirty(playerControl);
+            if (sparkMaterial.HasProperty("_Color"))
+            {
+                sparkMaterial.SetColor("_Color", new Color(2.0f, 1.35f, 0.48f, 1f));
+            }
+
+            if (sparkMaterial.HasProperty("_ColorScale"))
+            {
+                sparkMaterial.SetFloat("_ColorScale", 2.0f);
+            }
+
+            if (sparkMaterial.HasProperty("_PremultiVertexColor"))
+            {
+                sparkMaterial.SetInt("_PremultiVertexColor", 1);
+            }
+
+            if (sparkMaterial.HasProperty("_SrcMode"))
+            {
+                sparkMaterial.SetInt("_SrcMode", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            }
+
+            if (sparkMaterial.HasProperty("_DstMode"))
+            {
+                sparkMaterial.SetInt("_DstMode", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            }
+
+            if (sparkMaterial.HasProperty("_StencilComp"))
+            {
+                sparkMaterial.SetFloat("_StencilComp", (float)UnityEngine.Rendering.CompareFunction.Always);
+            }
+
+            sparkMaterial.EnableKeyword("MIN_VERSION");
+
+            if (sparkMaterial.HasProperty("_CullMode"))
+            {
+                sparkMaterial.SetFloat("_CullMode", (float)UnityEngine.Rendering.CullMode.Off);
+            }
+
+            if (sparkMaterial.HasProperty("_ZWriteMode"))
+            {
+                sparkMaterial.SetInt("_ZWriteMode", 0);
+            }
+
+            EditorUtility.SetDirty(sparkMaterial);
+            return sparkMaterial;
         }
 
         private static void SetSceneAsPrimaryInBuildSettings(string primaryScenePath)

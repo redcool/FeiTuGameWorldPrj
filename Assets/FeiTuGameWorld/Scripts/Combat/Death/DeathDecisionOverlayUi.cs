@@ -1,4 +1,5 @@
 using FeiTuGameWorld.Combat.Player;
+using FeiTuGameWorld.Combat.Ui;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM && FEITU_COMBAT_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -54,6 +55,12 @@ namespace FeiTuGameWorld.Combat.Death
 
         private void OnGUI()
         {
+            // 当 Apocalypse UGUI 视图编排器已接管屏幕渲染时，仅保留本组件的数字键 1/2 快捷选择逻辑，避免双重绘制。
+            if (ApocalypseHudViewOrchestrator.HasActiveInstance)
+            {
+                return;
+            }
+
             EnsureStyles();
             DrawTopRightResourceStatus();
 

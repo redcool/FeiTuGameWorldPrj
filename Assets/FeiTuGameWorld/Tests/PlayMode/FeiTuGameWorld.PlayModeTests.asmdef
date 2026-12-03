@@ -7,6 +7,7 @@
         "FTGameWorld",
         "BoxSouls2",
         "Cinemachine",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

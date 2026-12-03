@@ -67,6 +67,10 @@ namespace FeiTuGameWorld.Combat.Enemies
         public event Action<EnemyCombatOrchestrator, int> EnemyDamaged;
         public event Action<EnemyCombatOrchestrator> EnemyDied;
 
+        // 供集中音效与特效编排器跨流式区块监听任意敌人的受击与击杀事件，避免逐区块手动连线。
+        public static event Action<EnemyCombatOrchestrator, int> AnyEnemyDamaged;
+        public static event Action<EnemyCombatOrchestrator> AnyEnemyDied;
+
         private void Awake()
         {
             if (hurtboxCollider == null)
@@ -195,6 +199,7 @@ namespace FeiTuGameWorld.Combat.Enemies
             characterStats.hp = Mathf.Max(0, characterStats.hp - damageAmount);
 
             EnemyDamaged?.Invoke(this, damageAmount);
+            AnyEnemyDamaged?.Invoke(this, damageAmount);
             WorldStreamingLogger.LogInfo(
                 ModuleName,
                 $"{name} 受到 {damageAmount} 点伤害，剩余生命={characterStats.hp}/{characterStats.maxHp}");
@@ -227,6 +232,7 @@ namespace FeiTuGameWorld.Combat.Enemies
             GrantAlloyRewardIfApplicable();
             WorldStreamingLogger.LogInfo(ModuleName, $"{name} 已被击败（掉落高熵合金={DropHighEntropyAlloy}）。");
             EnemyDied?.Invoke(this);
+            AnyEnemyDied?.Invoke(this);
         }
 
         private void GrantAlloyRewardIfApplicable()

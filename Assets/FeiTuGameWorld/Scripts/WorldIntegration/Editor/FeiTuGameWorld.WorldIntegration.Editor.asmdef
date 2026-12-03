@@ -10,7 +10,8 @@
         "PowerUtilities.CsvBinaryTable.Editor",
         "BoxSouls2",
         "Cinemachine",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"

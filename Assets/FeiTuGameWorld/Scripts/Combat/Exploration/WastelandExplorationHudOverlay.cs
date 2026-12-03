@@ -1,5 +1,6 @@
 using FeiTuGameWorld.Combat.Death;
 using FeiTuGameWorld.Combat.Enemies;
+using FeiTuGameWorld.Combat.Ui;
 using FTGameWorld.Coordinates;
 using FTGameWorld.Streaming;
 using UnityEngine;
@@ -80,6 +81,12 @@ namespace FeiTuGameWorld.Combat.Exploration
 
         private void OnGUI()
         {
+            // Apocalypse UGUI 已接管区域横幅与 Boss 血条渲染时跳过旧 IMGUI 绘制，仍保留 CurrentRegionTitle 状态同步。
+            if (ApocalypseHudViewOrchestrator.HasActiveInstance)
+            {
+                return;
+            }
+
             EnsureStylesAndPixel();
 
             if (regionBannerRemainingSeconds > 0f && !string.IsNullOrEmpty(currentRegionBannerTitle))
